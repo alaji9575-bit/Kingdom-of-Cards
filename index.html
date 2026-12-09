@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="النموذج الأولي لواجهة مملكة البطاقات">
+<title>مملكة البطاقات</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--gold:#c5a45b;--gold2:#e4ca86;--muted:#9ba8ba;--line:#2b3a50;--purple:#39234f;--white:#f3f0e8;--green:#7caa8b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#28334a 0%,#101827 42%,#080e18 100%);color:var(--white);font-family:Tahoma,Arial,sans-serif;min-height:100vh}button{font:inherit;cursor:pointer}.app{max-width:1100px;margin:auto;padding:18px 16px 90px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0 18px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px}.crest{width:46px;height:46px;border:1px solid var(--gold);border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#2a2c3b,#111a2a);color:var(--gold2);font-size:25px;box-shadow:inset 0 0 18px #c5a45b18}.brand h1{font-size:20px;margin:0;color:var(--gold2);letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.profile{border:1px solid var(--line);background:#121d30;border-radius:12px;padding:8px 12px;color:var(--white);font-size:12px}.profile b{color:var(--gold2)}.hero{margin:22px 0 18px;padding:22px;border:1px solid #5b4a2d;border-radius:18px;background:linear-gradient(115deg,#1a2638 0%,#20233a 55%,#30213d 100%);position:relative;overflow:hidden}.hero:after{content:"♛";position:absolute;left:22px;top:-28px;font-size:145px;color:#c5a45b12}.eyebrow{color:var(--gold2);font-size:11px;letter-spacing:1px}.hero h2{font-size:24px;margin:8px 0}.hero p{color:#c0c8d3;font-size:13px;line-height:1.9;max-width:620px;margin:0}.hero-actions{display:flex;gap:9px;margin-top:17px;flex-wrap:wrap}.btn{border:1px solid var(--gold);background:linear-gradient(135deg,#c5a45b,#94743a);color:#171b23;border-radius:10px;padding:11px 17px;font-weight:bold;font-size:13px}.btn.secondary{background:#101a2a;color:var(--gold2);border-color:#675735}.section-head{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}.section-head h3{margin:0;font-size:16px}.muted{color:var(--muted);font-size:11px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:linear-gradient(145deg,#17243a,#101a2a);border:1px solid var(--line);border-radius:13px;padding:13px}.stat strong{display:block;font-size:19px;color:var(--gold2)}.stat span{font-size:11px;color:var(--muted)}.nav{display:flex;gap:8px;overflow:auto;padding:14px 0 5px;scrollbar-width:none}.nav button{white-space:nowrap;border:1px solid var(--line);border-radius:10px;background:#111b2b;color:#b9c4d2;padding:10px 14px;font-size:12px}.nav button.active{background:#332b25;border-color:var(--gold);color:var(--gold2)}.view{display:none}.view.active{display:block}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filters select{background:#121d30;color:var(--white);border:1px solid var(--line);padding:10px;border-radius:9px;font:inherit;font-size:12px}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{border:1px solid #78623a;border-radius:15px;padding:9px;background:linear-gradient(155deg,#293143,#121b2b 58%,#211b2c);min-width:0;cursor:pointer;transition:transform .18s,border-color .18s}.card:hover{transform:translateY(-3px);border-color:var(--gold2)}.card.rare{border-color:#7895b6;background:linear-gradient(155deg,#24364b,#121b2b 58%,#1c2a3b)}.card.legendary{border-color:#c5a45b;background:linear-gradient(155deg,#493c27,#171d29 58%,#2b2431)}.card.special{border-color:#8c6ac0;background:linear-gradient(155deg,#39234f,#121b2b 58%,#261d3c)}.rarity{display:flex;justify-content:space-between;align-items:center;color:var(--gold2);font-size:10px;margin-bottom:8px}.art{height:150px;border-radius:9px;border:1px solid #ffffff20;background:radial-gradient(circle at 50% 35%,#a18b5b55,transparent 40%),linear-gradient(145deg,#36445a,#151e30 65%,#39234f);display:grid;place-items:center;position:relative;overflow:hidden}.art:before{content:"";position:absolute;width:110px;height:130px;border:1px solid #c5a45b55;border-radius:50% 50% 42% 42%;transform:rotate(12deg);box-shadow:0 0 35px #c5a45b22}.art span{font-size:44px;color:#e4ca86;text-shadow:0 3px 15px #000}.card h4{margin:9px 2px 7px;font-size:14px}.world{font-size:10px;color:var(--muted);margin:0 2px 9px}.numbers{display:grid;grid-template-columns:1fr 1fr;gap:7px}.numbers div{background:#0c1421;border:1px solid var(--line);border-radius:7px;padding:7px;text-align:center}.numbers small{display:block;color:var(--muted);font-size:9px}.numbers b{color:var(--gold2);font-size:14px}.empty{border:1px dashed #43516a;border-radius:14px;padding:24px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}.panel{border:1px solid var(--line);background:#121d30;border-radius:14px;padding:16px;margin-top:12px}.panel h3{margin:0 0 9px;font-size:15px}.panel p{font-size:12px;color:#bac5d3;line-height:1.9;margin:0}.footer{text-align:center;color:#6f7d90;font-size:10px;margin-top:26px}.modal{display:none;position:fixed;inset:0;background:#050912dd;z-index:5;padding:20px;align-items:center;justify-content:center}.modal.open{display:flex}.modal-box{width:min(430px,100%);border:1px solid var(--gold);border-radius:17px;background:#121d30;padding:17px;box-shadow:0 20px 80px #000a}.modal-top{display:flex;justify-content:space-between;align-items:center}.close{background:none;border:1px solid var(--line);color:white;border-radius:8px;padding:5px 10px}.modal-box p{font-size:13px;line-height:1.9;color:#c3ccda}.detail-art{height:135px;margin:12px 0;border-radius:10px;background:radial-gradient(circle,#9c824c55,transparent 55%),linear-gradient(135deg,#27364c,#171c2c);display:grid;place-items:center;font-size:45px;color:var(--gold2)}@media(min-width:760px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.art{height:180px}.hero{padding:30px}.hero h2{font-size:29px}}@media(max-width:420px){.app{padding-inline:12px}.brand h1{font-size:17px}.profile{font-size:10px;padding:8px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.art{height:132px}.hero{padding:18px}.hero h2{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="crest">♛</div><div><h1>مملكة البطاقات</h1><small>استراتيجية • تجميع • مواجهة</small></div></div>
+ <div class="profile">المستوى <b>١</b>　|　<b>٠</b> عملة</div>
+</header>
+<section class="hero">
+ <div class="eyebrow">مرحباً بك في المملكة</div>
+ <h2>اجمع أوراقك… واكتب أسطورتك</h2>
+ <p>كوّن تشكيلتك، اقرأ خصمك، واختر توقيت الهجوم والدفاع. كل قرار يصنع فارقاً في ساحة المعركة.</p>
+ <div class="hero-actions"><button class="btn" onclick="showView('library')">استكشف المكتبة</button><button class="btn secondary" onclick="showView('home')">الصفحة الرئيسية</button></div>
+</section>
+<div class="stats">
+ <div class="stat"><strong>٩٠</strong><span>بطاقة في عالم اللعبة</span></div>
+ <div class="stat"><strong>٩</strong><span>عوالم مختلفة</span></div>
+ <div class="stat"><strong>٥</strong><span>درجات ندرة</span></div>
+</div>
+<nav class="nav" aria-label="التنقل">
+ <button class="active" data-view="home" onclick="showView('home')">الرئيسية</button>
+ <button data-view="library" onclick="showView('library')">المكتبة</button>
+ <button data-view="store" onclick="showView('store')">المتجر</button>
+ <button data-view="profile" onclick="showView('profile')">الملف الشخصي</button>
+</nav>
+<main>
+<section class="view active" id="home">
+ <div class="section-head"><h3>بطاقات مقترحة للتعرّف</h3><span class="muted">نماذج عرض فقط</span></div>
+ <div class="cards" id="featured"></div>
+ <div class="panel"><h3>كيف تلعب؟</h3><p>اختر بطاقة أو بطاقتين في كل جولة، وحدد أوامرك وأهدافك سراً. تُكشف القرارات معاً، وتُحسب الهجمات والقدرات بالتزامن. التخطيط أهم من الاندفاع.</p></div>
+</section>
+<section class="view" id="library">
+ <div class="section-head"><h3>مكتبة البطاقات</h3><span class="muted">عرض تجريبي للمجموعة</span></div>
+ <div class="filters">
+  <select id="rarityFilter" aria-label="تصفية حسب الندرة" onchange="renderCards()"><option value="all">كل الندرات</option><option>عادية</option><option>نادرة</option><option>أسطورية</option><option>مميزة</option><option>خاصة</option></select>
+  <select id="worldFilter" aria-label="تصفية حسب العالم" onchange="renderCards()"><option value="all">كل العوالم</option><option>وقت المغامرة</option><option>سبونجبوب</option><option>غامبول</option><option>مارفل ودي سي</option></select>
+ </div>
+ <div class="cards" id="libraryCards"></div>
+</section>
+<section class="view" id="store">
+ <div class="section-head"><h3>المتجر</h3><span class="muted">واجهة أولية — لا توجد عمليات شراء</span></div>
+ <div class="panel"><h3>الحزم</h3><p>الحزم والعملات ستُفعّل بعد بناء نظام الحسابات والاقتصاد. هذه الشاشة للمعاينة فقط.</p></div>
+ <div class="panel"><h3>العناصر التجميلية</h3><p>إطارات وخلفيات ومؤثرات بصرية لا تمنح أي أفضلية قتالية.</p></div>
+</section>
+<section class="view" id="profile">
+ <div class="section-head"><h3>الملف الشخصي</h3><span class="muted">ملف تجريبي</span></div>
+ <div class="panel"><h3>لاعب جديد</h3><p>المستوى: ١<br>الخبرة: ٠<br>الانتصارات: ٠<br>البطاقات المملوكة: ٠</p></div>
+</section>
+</main>
+<div class="footer">نموذج واجهة أولي — غير متصل بخدمات الحسابات أو المباريات بعد</div>
+</div>
+<div class="modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeModal()">
+ <div class="modal-box"><div class="modal-top"><h3 id="modalTitle">تفاصيل البطاقة</h3><button class="close" onclick="closeModal()">إغلاق</button></div><div class="detail-art">✧</div><div id="modalContent"></div></div>
+</div>
+<script>
+const cards=[
+{name:"فين",world:"وقت المغامرة",rarity:"عادية",power:35,hp:65,ability:"تزداد قوته بمقدار ١٠ عندما يصبح تحمله ٣٠ أو أقل، مرة واحدة تلقائياً.",symbol:"⚔"},
+{name:"جيك",world:"وقت المغامرة",rarity:"أسطورية",power:45,hp:85,ability:"يقلل ضرر الهجومين القادمين بنسبة ٣٠٪.",symbol:"✦"},
+{name:"مارسيلين",world:"وقت المغامرة",rarity:"مميزة",power:45,hp:65,ability:"تستعيد ١٥ نقطة تحمل.",symbol:"♫"},
+{name:"سبونجبوب",world:"سبونجبوب",rarity:"عادية",power:20,hp:65,ability:"يقلل ضرر هجوم قادم بنسبة ٣٠٪.",symbol:"♜"},
+{name:"ساندي",world:"سبونجبوب",rarity:"نادرة",power:40,hp:65,ability:"تضيف ١٠ إلى قوتها في الهجوم.",symbol:"✧"},
+{name:"كارين",world:"سبونجبوب",rarity:"خاصة",power:45,hp:85,ability:"تمنح حليفاً ١٥ قوة ودرعاً يقلل الضرر ٢٠٪.",symbol:"◇"},
+{name:"غامبول",world:"غامبول",rarity:"عادية",power:25,hp:55,ability:"فرصة ٣٠٪ لتقليل ضرر هجوم قادم بنسبة ٣٠٪.",symbol:"❖"},
+{name:"روب",world:"غامبول",rarity:"أسطورية",power:50,hp:85,ability:"يخفض قوة خصم ١٥ ويضيف ١٥ إلى هجومه القادم.",symbol:"♢"},
+{name:"باتمان",world:"مارفل ودي سي",rarity:"مميزة",power:45,hp:80,ability:"يخفض قوة خصم ١٥ ويقلل ضرره القادم ٢٠٪.",symbol:"⬟"},
+{name:"اكس مان",world:"مارفل ودي سي",rarity:"خاصة",power:55,hp:90,ability:"يعطل قدرة خصم ويخفض قوته ١٥ في الجولة نفسها.",symbol:"✦"}
+];
+function cls(r){return r==="نادرة"?"rare":r==="أسطورية"?"legendary":r==="خاصة"?"special":r==="مميزة"?"elite":""}
+function cardHTML(c,i){return '<article class="card '+cls(c.rarity)+'" tabindex="0" role="button" onclick="openCard('+i+')" onkeydown="if(event.key===\'Enter\')openCard('+i+')"><div class="rarity"><span>'+c.rarity+'</span><span>✧</span></div><div class="art"><span>'+c.symbol+'</span></div><h4>'+c.name+'</h4><div class="world">'+c.world+'</div><div class="numbers"><div><small>القوة</small><b>'+c.power+'</b></div><div><small>التحمل</small><b>'+c.hp+'</b></div></div></article>'}
+function renderCards(){const r=document.getElementById('rarityFilter')?.value||'all',w=document.getElementById('worldFilter')?.value||'all';const filtered=cards.filter(c=>(r==='all'||c.rarity===r)&&(w==='all'||c.world===w));document.getElementById('libraryCards').innerHTML=filtered.length?filtered.map(c=>cardHTML(c,cards.indexOf(c))).join(''):'<div class="empty">لا توجد بطاقات تطابق عوامل التصفية.</div>'}
+function openCard(i){const c=cards[i];document.getElementById('modalTitle').textContent=c.name;document.getElementById('modalContent').innerHTML='<div class="muted">'+c.world+'　•　'+c.rarity+'</div><p><b>القوة:</b> '+c.power+'　 <b>التحمل:</b> '+c.hp+'</p><p><b>القدرة:</b> '+c.ability+'</p><div class="muted">بيانات عرض تجريبية؛ تفاصيل القدرة النهائية تُطابق سجل البطاقات المعتمد قبل الإطلاق.</div>';document.getElementById('cardModal').classList.add('open')}
+function closeModal(){document.getElementById('cardModal').classList.remove('open')}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'})}
+document.getElementById('featured').innerHTML=[0,1,4,8].map(i=>cardHTML(cards[i],i)).join('');
+renderCards();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+</script>
+</body>
+</html>
