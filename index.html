@@ -286,14 +286,16 @@ function queueLocalOrder(){
  const cardId=document.getElementById('labAlly').value,command=document.getElementById('labCommand').value,targetId=document.getElementById('labTarget').value;
  if(!cardId||localOrders.some(o=>o.cardId===cardId)){alert('اختر بطاقة مختلفة لم تُستخدم في هذه الجولة.');return}
  if(command==='attack'&&!targetId){alert('لا يوجد هدف متاح للهجوم.');return}
- const effect=(window.CARD_ABILITIES||{})[cardId],allyTargetId=document.getElementById('labAllyTarget').value,abilityMode=document.getElementById('labAbilityMode').value;
+ const effect=(window.CARD_ABILITIES||{})[cardId],allyTargetId=document.getElementById('labAllyTarget').value;
+ let abilityMode=document.getElementById('labAbilityMode').value;
+ if(command==='ability'&&effect?.random){const keys=Object.keys(effect.choices);abilityMode=keys[Math.floor(Math.random()*keys.length)]}
  if(command==='ability'&&!effect){alert('قدرة هذه البطاقة لم تُحوّل إلى تأثير آلي بعد؛ اختر بطاقة أخرى أو أمراً مختلفاً.');return}
  let chosenEffect=effect;
  if(effect&&effect.choices)chosenEffect=effect.choices[abilityMode];
  const parts=chosenEffect?(chosenEffect.effects||[chosenEffect]):[];
  if(command==='ability'&&parts.some(x=>x.target==='enemy')&&!targetId){alert('اختر بطاقة خصم لتطبيق القدرة عليها.');return}
  if(command==='ability'&&parts.some(x=>x.target==='ally')&&!allyTargetId){alert('اختر حليفاً لتطبيق القدرة عليه.');return}
- localOrders.push({cardId,command,...(command==='attack'?{targetId}:command==='defend'?{damageReduction:30}:command==='ability'?{targetId,allyTargetId,abilityMode,effect}:{})});refreshLocalBattle();
+ localOrders.push({cardId,command,...(command==='attack'?{targetId,...(effect?.type==='extraAttack'?{extraAttackPower:effect.value,extraAttackCooldown:effect.cooldown}:{})}:command==='defend'?{damageReduction:30}:command==='ability'?{targetId,allyTargetId,abilityMode,effect}:{})});refreshLocalBattle();
 }
 function resolveLocalRound(){
  if(!localBattle||localBattle.status!=='active'){alert('لا توجد مواجهة نشطة.');return}
