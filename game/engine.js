@@ -109,6 +109,11 @@
    actor.bonus=0;if(actor.outgoingReduction)actor.outgoingReduction=0;
    if(target.guardCharges!==null&&target.guardCharges>0)target.guardCharges-=1;
    attacks.push({attacker:actor,target,player,damage,evaded});
+   if(damage>0&&order.extraAttackPower>0&&!actor.disabled&&state.round>=actor.abilityReadyRound){
+    const extraDamage=Math.max(0,Math.round(Number(order.extraAttackPower)*(1-Math.min(100,reduction)/100)));
+    attacks.push({attacker:actor,target,player,damage:extraDamage,evaded:false,extra:true});
+    actor.abilityReadyRound=state.round+Math.max(1,Number(order.extraAttackCooldown)||3);
+   }
   }
   /* Every hit is calculated before HP changes, so simultaneous knockouts are preserved. */
   for(const hit of attacks){hit.target.hp-=hit.damage;if(hit.damage>0)hit.target.wasHitThisRound=true;if(hit.evaded)hit.target.evade=false;effects.push({type:"attack",player:hit.player,attacker:hit.attacker.name,target:hit.target.name,damage:hit.damage,evaded:hit.evaded})}
