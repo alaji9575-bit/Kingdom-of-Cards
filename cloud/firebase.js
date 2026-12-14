@@ -27,10 +27,8 @@
   const credential=await auth.createUserWithEmailAndPassword(email,password);
   await credential.user.updateProfile({displayName});
   const now=Date.now();
-  await db.ref("userData/"+credential.user.uid).set({
-   profile:{displayName,email,createdAt:now,level:1,xp:0,wins:0,coins:0},
-   deck:[]
-  });
+  await db.ref("userProfiles/"+credential.user.uid).set({displayName,email,createdAt:now,level:1,xp:0,wins:0,coins:0});
+  await db.ref("userDecks/"+credential.user.uid).set([]);
   profile={displayName,email,createdAt:now,level:1,xp:0,wins:0,coins:0};
   currentUser=credential.user;notify();return currentUser;
  }
@@ -42,14 +40,14 @@
  async function logout(){ensure();await auth.signOut();currentUser=null;profile=null;notify()}
  async function loadProfile(){
   if(!currentUser||!db)return null;
-  const snap=await db.ref("userData/"+currentUser.uid+"/profile").once("value");
+  const snap=await db.ref("userProfiles/"+currentUser.uid).once("value");
   profile=snap.val()||{displayName:currentUser.displayName||"لاعب",email:currentUser.email,level:1,xp:0,wins:0,coins:0};
   return profile;
  }
  async function saveDeck(ids){
   if(!currentUser)return false;
   const valid=[...new Set((ids||[]).filter(x=>typeof x==="string"))].slice(0,5);
-  await db.ref("userData/"+currentUser.uid+"/deck").set(valid);
+  await db.ref("userDecks/"+currentUser.uid).set(valid);
   return true;
  }
  async function loadDeck(){
