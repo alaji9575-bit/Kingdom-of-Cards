@@ -6,7 +6,7 @@
   const clone=v=>JSON.parse(JSON.stringify(v));
   function unitFromCard(card){
     if(!card||!card.id)throw new Error("بطاقة غير صالحة");
-    return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,bonus:0,disabled:false};
+    return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,bonus:0,powerPenalty:0,evade:false,disabled:false,abilityReadyRound:1,abilityUsed:false};
   }
   function createMatch(playerOne,playerTwo){
     if(!Array.isArray(playerOne)||!Array.isArray(playerTwo)||!playerOne.length||!playerTwo.length)throw new Error("يجب توفير بطاقات لكلا اللاعبين");
@@ -42,19 +42,32 @@
     /* Disable effects are applied before other abilities, so simultaneous cancellation is order-independent. */
     for(const item of normalized){
       const {enemy,actor,order}=item;
-      if(order.command==="ability"&&!actor.disabled&&order.disableTargetAbility){
-        const target=getUnit(state,enemy,order.targetId);
-        if(target)target.disabled=true;
+      if(order.command==="ability"&&!actor.disabled){
+        const effect=order.effect;
+        if(!effect)throw new Error("هذه البطاقة لا تملك قدرة مفعّلة في نسخة التدريب بعد.");
+        if(actor.abilityUsed&&effect.once)throw new Error("هذه القدرة استُخدمت بالفعل في المباراة.");
+        if(state.round<actor.abilityReadyRound)throw new Error("القدرة ما زالت في فترة الانتظار.");
+        if(effect.trigger==="lowHp"&&actor.hp>30)throw new Error("تُفعّل هذه القدرة عندما يصبح التحمل ٣٠ أو أقل.");
+        const target=effect.target==="enemy"?getUnit(state,enemy,order.targetId):actor;
+        if(effect.target==="enemy"&&(!target||!target.alive))throw new Error("اختر هدفاً صالحاً للقدرة.");
+        item.abilityTarget=target;
+        item.abilityEffect=effect;
       }
     }
     for(const item of normalized){
       const {player,enemy,actor,order}=item;
-      if(order.command!=="ability"||actor.disabled)continue;
-      const target=order.targetId?getUnit(state,enemy,order.targetId):actor;
-      if(order.heal&&target&&target.alive)target.hp=Math.min(target.maxHp,target.hp+Math.max(0,Math.round(order.heal)));
-      if(order.guard&&target&&target.alive)target.guard=Math.max(target.guard,Math.max(0,Number(order.guard)||0));
-      if(order.powerBonus)actor.bonus+=Math.round(Number(order.powerBonus)||0);
-      effects.push({type:"ability",player,card:actor.name,target:target?.name||null});
+      if(order.command!=="ability"||actor.disabled||!item.abilityEffect)continue;
+      const effect=item.abilityEffect,target=item.abilityTarget||actor,value=Math.max(0,Math.round(Number(effect.value)||0));
+      if(effect.type==="powerBonus")actor.bonus+=value;
+      else if(effect.type==="damageReduction")actor.guard=Math.max(actor.guard,value);
+      else if(effect.type==="heal"&&target.alive)target.hp=Math.min(target.maxHp,target.hp+value);
+      else if(effect.type==="disableAbility")target.disabled=true;
+      else if(effect.type==="evade")actor.evade=true;
+      else if(effect.type==="powerReduction")target.powerPenalty=Math.max(target.powerPenalty,value);
+      else throw new Error("نوع قدرة غير مدعوم.");
+      if(effect.once)actor.abilityUsed=true;
+      actor.abilityReadyRound=state.round+Math.max(0,Number(effect.cooldown)||0);
+      effects.push({type:"ability",player,card:actor.name,target:target.name,effect:effect.type});
     }
     for(const item of normalized){
       const {player,enemy,actor,order}=item;
@@ -62,12 +75,12 @@
       const target=getUnit(state,enemy,order.targetId);
       const reduction=Math.max(target.guard,Math.max(0,Number(order.damageReduction)||0));
       const bonus=actor.bonus+Math.round(Number(order.powerBonus)||0);
-      const damage=Math.max(0,Math.round((actor.power+bonus)*(1-Math.min(100,reduction)/100)));
-      attacks.push({attacker:actor,target,player,damage});
+      const damage=target.evade?0:Math.max(0,Math.round((actor.power+bonus-Math.max(0,actor.powerPenalty))*(1-Math.min(100,reduction)/100)));
+      attacks.push({attacker:actor,target,player,damage,evaded:target.evade});
     }
     /* All attacks are calculated before any HP is changed: mutual knockouts resolve together. */
-    for(const hit of attacks){hit.target.hp-=hit.damage;effects.push({type:"attack",player:hit.player,attacker:hit.attacker.name,target:hit.target.name,damage:hit.damage})}
-    for(const p of players)for(const unit of state.players[p].units){unit.hp=Math.max(0,unit.hp);if(unit.hp===0)unit.alive=false;unit.guard=0;unit.bonus=0;unit.disabled=false}
+    for(const hit of attacks){hit.target.hp-=hit.damage;if(hit.evaded)hit.target.evade=false;effects.push({type:"attack",player:hit.player,attacker:hit.attacker.name,target:hit.target.name,damage:hit.damage,evaded:hit.evaded})}
+    for(const p of players)for(const unit of state.players[p].units){unit.hp=Math.max(0,unit.hp);if(unit.hp===0)unit.alive=false;unit.guard=0;unit.bonus=0;unit.powerPenalty=0;unit.evade=false;unit.disabled=false}
     const alive1=state.players.p1.units.some(u=>u.alive),alive2=state.players.p2.units.some(u=>u.alive);
     state.status=alive1&&alive2?"active":alive1?"p1-won":alive2?"p2-won":"draw";
     state.log.push({round:state.round,effects});
