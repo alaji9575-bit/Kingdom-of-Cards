@@ -203,7 +203,7 @@
 <script src="data/abilities.js"></script>
 <script src="game/engine.js"></script>
 <script>
-const cards=(window.CARD_CATALOG||[]).map(([id,name,world,rarity,power,hp,ability])=>({id,name,world,rarity,power,hp,ability,abilityEffect:(window.CARD_ABILITIES||{})[id]||null,image:(window.CARD_IMAGES||{})[id]||null,symbol:"✧"}));
+const cards=(window.CARD_CATALOG||[]).map(([id,name,world,rarity,power,hp,ability])=>({id,name,world,rarity,power,hp,ability,abilityEffect:(window.CARD_ABILITIES||{})[id]||null,postMatch:(window.CARD_POST_MATCH||{})[id]||null,image:(window.CARD_IMAGES||{})[id]||null,symbol:"✧"}));
 /*
 {name:"فين",world:"وقت المغامرة",rarity:"عادية",power:35,hp:65,ability:"تزداد قوته بمقدار ١٠ عندما يصبح تحمله ٣٠ أو أقل، مرة واحدة تلقائياً.",symbol:"⚔"},
 {name:"جيك",world:"وقت المغامرة",rarity:"أسطورية",power:45,hp:85,ability:"يقلل ضرر الهجومين القادمين بنسبة ٣٠٪.",symbol:"✦"},
@@ -310,7 +310,7 @@ function resolveLocalRound(){
   const last=localBattle.log[localBattle.log.length-1];
   document.getElementById('labBattleLog').textContent=last.effects.map(e=>e.type==='attack'?(e.evaded?e.target+' تفادى هجوم '+e.attacker+'.':e.attacker+' هاجم '+e.target+' وألحق '+e.damage+' ضرراً.'+(e.extra?' (ضربة إضافية)':'')):e.type==='passive'?e.card+' فعّل قدرة تلقائية'+(e.success===false?' ولم تنجح هذه المرة.':e.healed?' واستعاد '+e.healed+' من التحمل.':'.'):e.card+' استخدم قدرة ('+e.effect+') على '+(e.target||'نفسه')).join(' | ')||'لم تقع هجمات في هذه الجولة.';
   localOrders=[];refreshLocalBattle();
-  if(localBattle.status!=='active')document.getElementById('labBattleLog').textContent+=' — '+(localBattle.status==='p1-won'?'انتصرت!':localBattle.status==='p2-won'?'خسرت المواجهة.':'انتهت بالتعادل.');
+  if(localBattle.status!=='active'){const reward=localBattle.rewards?.p1?.coins||0;document.getElementById('labBattleLog').textContent+=' — '+(localBattle.status==='p1-won'?'انتصرت!':localBattle.status==='p2-won'?'خسرت المواجهة.':'انتهت بالتعادل.')+(reward?' · مكافأة ما بعد المباراة: '+reward+' عملة.':'')}
  }catch(e){alert(e.message)}
 }
 
