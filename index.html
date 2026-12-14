@@ -291,6 +291,7 @@ function queueLocalOrder(){
  if(command==='ability'&&effect?.random){const keys=Object.keys(effect.choices);abilityMode=keys[Math.floor(Math.random()*keys.length)]}
  if(command==='ability'&&(effect?.automatic||effect?.automaticOnHit||effect?.automaticAfterHit)){alert('قدرة هذه البطاقة تلقائية؛ اختر الهجوم أو انتظر تحقق شرطها.');return}
  if(command==='ability'&&!effect){alert('قدرة هذه البطاقة لم تُحوّل إلى تأثير آلي بعد؛ اختر بطاقة أخرى أو أمراً مختلفاً.');return}
+ if(command==='ability'&&effect?.choices&&!effect.random&&!effect.choices[abilityMode]){alert('اختر نمطاً متاحاً لهذه القدرة من القائمة.');return}
  let chosenEffect=effect;
  if(effect&&effect.choices)chosenEffect=effect.choices[abilityMode];
  const parts=chosenEffect?(chosenEffect.effects||[chosenEffect]):[];
