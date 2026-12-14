@@ -89,6 +89,18 @@
   }
   /* Disable abilities before other effects; simultaneous cancellation remains symmetric. */
   for(const item of normalized)for(const {part,targets} of item.abilityEffects||[])if(part.type==="disableAbility")for(const t of targets){if(part.timing==="nextRound")t.disabledNextRound=true;else t.disabled=true}
+  /* Automatic defensive reactions activate when a card is selected as an attack target. */
+  for(const item of normalized){
+   if(item.order.command!=="attack")continue;
+   const target=getUnit(state,item.enemy,item.order.targetId),spec=target.ability;
+   if(!spec||!spec.automaticOnHit||target.disabled||target.abilityUsed||state.round<target.abilityReadyRound)continue;
+   const chance=Number(spec.chance)||100,success=Math.random()*100<chance;
+   if(success&&spec.type==="damageReduction")target.guard=Math.max(target.guard,Math.max(0,Number(spec.value)||0));
+   if(success&&spec.type==="evade")target.evade=true;
+   if(spec.once)target.abilityUsed=true;
+   target.abilityReadyRound=state.round+Math.max(0,Number(spec.cooldown)||0);
+   effects.push({type:"passive",card:target.name,trigger:"automaticOnHit",success});
+  }
   for(const item of normalized){
    const {player,actor,order,abilitySpec}=item;
    if(order.command!=="ability"||actor.disabled||!item.abilityEffects)continue;
@@ -137,6 +149,16 @@
   }
   /* Every hit is calculated before HP changes, so simultaneous knockouts are preserved. */
   for(const hit of attacks){hit.target.hp-=hit.damage;if(hit.damage>0)hit.target.wasHitThisRound=true;if(hit.evaded)hit.target.evade=false;effects.push({type:"attack",player:hit.player,attacker:hit.attacker.name,target:hit.target.name,damage:hit.damage,evaded:hit.evaded})}
+  /* Post-hit healing only applies if the defender remains alive. */
+  for(const p of players)for(const unit of state.players[p].units){
+   const spec=unit.ability;
+   if(unit.hp>0&&unit.wasHitThisRound&&spec?.automaticAfterHit&&state.round>=unit.abilityReadyRound){
+    const amount=Math.max(0,Math.round(Number(spec.value)||0));
+    unit.hp=Math.min(unit.maxHp,unit.hp+amount);
+    unit.abilityReadyRound=state.round+Math.max(0,Number(spec.cooldown)||0);
+    effects.push({type:"passive",card:unit.name,trigger:"automaticAfterHit",healed:amount});
+   }
+  }
   for(const p of players)for(const unit of state.players[p].units){
    unit.hp=Math.max(0,unit.hp);if(unit.hp===0)unit.alive=false;
    unit.damagedLastRound=unit.wasHitThisRound;unit.wasHitThisRound=false;
