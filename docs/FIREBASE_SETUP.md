@@ -6,7 +6,7 @@
 - إنشاء ملف لاعب أولي.
 - حفظ التشكيلة في Realtime Database واستعادتها بعد تسجيل الدخول.
 - حفظ الجلسة محلياً عبر Firebase Auth Persistence.
-- قواعد قاعدة بيانات تقصر قراءة وكتابة بيانات اللاعب على صاحب الحساب.
+- قواعد تفصل ملف اللاعب عن التشكيلة؛ يستطيع اللاعب قراءة بياناته وإنشاء ملفه الأولي، لكن لا يستطيع تعديل العملات أو الانتصارات بنفسه. التشكيلة وحدها قابلة للتحديث من حساب اللاعب.
 
 ## إعداد مطلوب مرة واحدة
 1. أنشئ مشروع Firebase مستقلاً باسم Kingdom of Cards من Firebase Console.
@@ -14,7 +14,7 @@
 3. فعّل Authentication ثم مزود Email/Password.
 4. أنشئ Realtime Database واختر موقعاً مناسباً.
 5. انسخ قيم إعدادات Web إلى `firebase-config.js`.
-6. افتح Realtime Database Rules وانسخ محتوى `database.rules.json` ثم انشر القواعد.
+6. افتح Realtime Database Rules وانسخ محتوى `database.rules.json` ثم انشر القواعد. الملف يقسم البيانات إلى `userProfiles/{uid}` و`userDecks/{uid}`.
 
 ## تنبيه
 - لا تضع مفاتيح Service Account أو Admin SDK في ملفات الموقع.
