@@ -2,11 +2,11 @@
 (function(root){
  "use strict";
  const config=root.KINGDOM_FIREBASE_CONFIG||{};
- const configured=!!(config.apiKey&&config.projectId&&config.databaseURL&&!String(config.apiKey).includes("ضع_"));
- let app=null,auth=null,db=null,currentUser=null,profile=null,currentRoom=null,roomListeners=null;\n const roomCallbacks=[];
+ const configured=!!(config.apiKey&&config.authDomain&&config.projectId&&config.databaseURL&&config.appId&&!String(config.apiKey).includes("ضع_"));
+ let app=null,auth=null,db=null,persistenceReady=Promise.resolve(),currentUser=null,profile=null,currentRoom=null,roomListeners=null;\n const roomCallbacks=[];
  const listeners=[];
  function notify(){listeners.forEach(fn=>{try{fn({user:currentUser,profile,configured})}catch(e){console.error(e)}})}
- function ensure(){if(!configured)throw new Error("لم تُضف إعدادات Firebase بعد. راجع ملف firebase-config.js.");if(!auth){app=root.firebase.apps.length?root.firebase.app():root.firebase.initializeApp(config);auth=root.firebase.auth();db=root.firebase.database();auth.setPersistence(root.firebase.auth.Auth.Persistence.LOCAL)}return {auth,db}}
+ function ensure(){if(!configured)throw new Error("لم تُضف إعدادات Firebase بعد. راجع ملف firebase-config.js.");if(!auth){app=root.firebase.apps.length?root.firebase.app():root.firebase.initializeApp(config);auth=root.firebase.auth();db=root.firebase.database();persistenceReady=auth.setPersistence(root.firebase.auth.Auth.Persistence.LOCAL)}return {auth,db,persistenceReady}}
  function cleanError(error){
   const map={
    "auth/email-already-in-use":"هذا البريد مسجل بالفعل.",
@@ -21,7 +21,7 @@
   return map[error.code]||error.message||"حدث خطأ غير متوقع.";
  }
  async function register({displayName,email,password}){
-  const {auth,db}=ensure();
+  const {auth,db,persistenceReady}=ensure();await persistenceReady;
   displayName=String(displayName||"").trim();email=String(email||"").trim().toLowerCase();
   if(displayName.length<2||displayName.length>20)throw new Error("اسم اللاعب يجب أن يكون بين حرفين و٢٠ حرفاً.");
   const credential=await auth.createUserWithEmailAndPassword(email,password);
@@ -33,11 +33,11 @@
   currentUser=credential.user;notify();return currentUser;
  }
  async function login({email,password}){
-  const {auth}=ensure();
+  const {auth,persistenceReady}=ensure();await persistenceReady;
   const result=await auth.signInWithEmailAndPassword(String(email||"").trim().toLowerCase(),password);
   currentUser=result.user;await loadProfile();notify();return currentUser;
  }
- async function logout(){ensure();if(currentRoom)await leaveRoom();await auth.signOut();currentUser=null;profile=null;notify()}
+ async function logout(){const {auth,persistenceReady}=ensure();await persistenceReady;if(currentRoom)await leaveRoom();await auth.signOut();currentUser=null;profile=null;notify()}
  async function loadProfile(){
   if(!currentUser||!db)return null;
   const snap=await db.ref("userProfiles/"+currentUser.uid).once("value");
