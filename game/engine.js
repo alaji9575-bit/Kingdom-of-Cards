@@ -39,11 +39,18 @@
       const {player,enemy,actor,order}=item;
       if(order.command==="defend")actor.guard=Math.max(actor.guard,Math.max(0,Number(order.damageReduction)||0));
     }
+    /* Disable effects are applied before other abilities, so simultaneous cancellation is order-independent. */
+    for(const item of normalized){
+      const {enemy,actor,order}=item;
+      if(order.command==="ability"&&!actor.disabled&&order.disableTargetAbility){
+        const target=getUnit(state,enemy,order.targetId);
+        if(target)target.disabled=true;
+      }
+    }
     for(const item of normalized){
       const {player,enemy,actor,order}=item;
       if(order.command!=="ability"||actor.disabled)continue;
       const target=order.targetId?getUnit(state,enemy,order.targetId):actor;
-      if(order.disableTargetAbility&&target)target.disabled=true;
       if(order.heal&&target&&target.alive)target.hp=Math.min(target.maxHp,target.hp+Math.max(0,Math.round(order.heal)));
       if(order.guard&&target&&target.alive)target.guard=Math.max(target.guard,Math.max(0,Number(order.guard)||0));
       if(order.powerBonus)actor.bonus+=Math.round(Number(order.powerBonus)||0);
