@@ -135,7 +135,8 @@ function renderDeckChoices(){
 function toggleDeck(id){if(chosenDeck.includes(id))chosenDeck=chosenDeck.filter(x=>x!==id);else if(chosenDeck.length<5)chosenDeck.push(id);else{alert('يمكن اختيار خمس بطاقات فقط.');return;}renderDeck()}
 function removeDeck(id){chosenDeck=chosenDeck.filter(x=>x!==id);renderDeck()}
 function clearDeck(){chosenDeck=[];renderDeck()}
-\ndocument.getElementById('featured').innerHTML=[0,1,4,8].map(i=>cardHTML(cards[i],i)).join('');
+
+document.getElementById('featured').innerHTML=[0,1,4,8].map(i=>cardHTML(cards[i],i)).join('');
 renderCards();
 renderDeck();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
