@@ -89,5 +89,22 @@ const round = (s,p1=[],p2=[]) => E.resolveRound(s,{p1,p2});
  s=round(s,[{cardId:"truck",command:"ability",allyTargetId:"ally",abilityMode:"heal",effect:truck}],[]);
  assert.equal(s.players.p1.units[1].hp,70);
 }
+{
+ const camden={...card("camden",25,75),abilityEffect:{type:"powerBonus",value:10,target:"self",chance:30,trigger:"willBeAttacked",cooldown:2,automaticOnHit:true}};
+ const oldRandom=Math.random;Math.random=()=>0.1;
+ try {
+  let s=E.createMatch([camden],[card("foe",10)]);
+  s=round(s,[{cardId:"camden",command:"hold"}],[{cardId:"foe",command:"attack",targetId:"camden"}]);
+  s=round(s,[{cardId:"camden",command:"attack",targetId:"foe"}],[]);
+  assert.equal(s.players.p2.units[0].hp,65);
+ } finally {Math.random=oldRandom}
+}
+{
+ const pearl={...card("pearl",25,70),abilityEffect:{type:"powerBonus",value:15,target:"self",trigger:"damagedLastRound",cooldown:2,automatic:true}};
+ let s=E.createMatch([pearl],[card("foe",10)]);
+ s=round(s,[],[{cardId:"foe",command:"attack",targetId:"pearl"}]);
+ s=round(s,[{cardId:"pearl",command:"attack",targetId:"foe"}],[]);
+ assert.equal(s.players.p2.units[0].hp,60);
+}
 assert.doesNotThrow(()=>E.createMatch([card("same")],[card("same")]));
-console.log("Battle engine tests passed (13 cases).");
+console.log("Battle engine tests passed (15 cases).");
