@@ -170,7 +170,8 @@ function updateArenaSelection(){document.getElementById('arenaSelection').textCo
 function chooseAlly(name){arenaAlly=name;document.querySelectorAll('#arena .battle-side:last-of-type .battle-card').forEach(b=>b.classList.toggle('selected',b.textContent.includes(name)));updateArenaSelection()}
 function chooseTarget(name){arenaTarget=name;document.querySelectorAll('#arena .battle-side:first-of-type .battle-card').forEach(b=>b.classList.toggle('selected',b.textContent.includes(name)));updateArenaSelection()}
 function setCommand(command){arenaCommand=command;document.querySelectorAll('.command').forEach(b=>b.classList.toggle('active',b.dataset.command===command));updateArenaSelection()}
-\ndocument.getElementById('featured').innerHTML=[0,1,4,8].map(i=>cardHTML(cards[i],i)).join('');
+
+document.getElementById('featured').innerHTML=[0,1,4,8].map(i=>cardHTML(cards[i],i)).join('');
 renderCards();
 renderDeck();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
