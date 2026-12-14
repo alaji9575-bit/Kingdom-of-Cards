@@ -60,5 +60,34 @@ const round = (s,p1=[],p2=[]) => E.resolveRound(s,{p1,p2});
  s=round(s,[],[{cardId:"foe",command:"attack",targetId:"debuffer"}]);
  assert.equal(s.players.p1.units[0].hp,65);
 }
+{
+ const hero={...card("hero",30,100),abilityEffect:{type:"powerBonus",value:10,target:"self",once:true,trigger:"lowHp",automatic:true}};
+ let s=E.createMatch([hero],[card("enemy",70)]);
+ s=round(s,[],[{cardId:"enemy",command:"attack",targetId:"hero"}]);
+ s=round(s,[{cardId:"hero",command:"attack",targetId:"enemy"}],[]);
+ assert.equal(s.players.p2.units[0].hp,60);
+}
+{
+ const snail={...card("snail",15,35),abilityEffect:{type:"evade",target:"self",once:true,chance:50,automaticOnHit:true}};
+ const oldRandom=Math.random;Math.random=()=>0.1;
+ try {
+  let s=E.createMatch([snail],[card("foe",20)]);
+  s=round(s,[],[{cardId:"foe",command:"attack",targetId:"snail"}]);
+  assert.equal(s.players.p1.units[0].hp,35);
+ } finally {Math.random=oldRandom}
+}
+{
+ const deadpool={...card("deadpool",45,75),abilityEffect:{type:"heal",value:10,target:"self",cooldown:2,automaticAfterHit:true}};
+ let s=E.createMatch([deadpool],[card("foe",20)]);
+ s=round(s,[],[{cardId:"foe",command:"attack",targetId:"deadpool"}]);
+ assert.equal(s.players.p1.units[0].hp,65);
+}
+{
+ const truck={...card("truck"),choices:{power:{effects:[{type:"powerBonus",value:25,target:"self"}]},heal:{effects:[{type:"heal",value:20,target:"ally"}]}},random:true};
+ let s=E.createMatch([truck,card("ally")],[card("foe",20)]);
+ s.players.p1.units[1].hp=50;
+ s=round(s,[{cardId:"truck",command:"ability",allyTargetId:"ally",abilityMode:"heal",effect:truck}],[]);
+ assert.equal(s.players.p1.units[1].hp,70);
+}
 assert.doesNotThrow(()=>E.createMatch([card("same")],[card("same")]));
-console.log("Battle engine tests passed (9 cases).");
+console.log("Battle engine tests passed (13 cases).");
