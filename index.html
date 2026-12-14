@@ -104,7 +104,7 @@
 <div class="app">
 <header class="topbar">
  <div class="brand"><div class="crest">♛</div><div><h1>مملكة البطاقات</h1><small>استراتيجية • تجميع • مواجهة</small></div></div>
- <div class="profile">المستوى <b>١</b>　|　<b>٠</b> عملة</div>
+ <button class="profile" id="accountBadge" onclick="showView('profile')">حساب اللاعب</button>
 </header>
 <section class="hero">
  <div class="eyebrow">مرحباً بك في المملكة</div>
@@ -189,8 +189,20 @@
  <div class="panel"><h3>العناصر التجميلية</h3><p>إطارات وخلفيات ومؤثرات بصرية لا تمنح أي أفضلية قتالية.</p></div>
 </section>
 <section class="view" id="profile">
- <div class="section-head"><h3>الملف الشخصي</h3><span class="muted">ملف تجريبي</span></div>
- <div class="panel"><h3>لاعب جديد</h3><p>المستوى: ١<br>الخبرة: ٠<br>الانتصارات: ٠<br>البطاقات المملوكة: ٠</p></div>
+ <div class="section-head"><h3>الحساب والملف الشخصي</h3><span class="muted">حفظ سحابي</span></div>
+ <div class="panel" id="cloudStatus"><h3>حساب اللاعب</h3><p>جارٍ فحص إعداد خدمة الحسابات...</p></div>
+ <div class="panel" id="authPanel">
+  <h3>إنشاء حساب جديد</h3>
+  <div class="filters">
+   <input id="authName" class="search-input" type="text" maxlength="20" placeholder="اسم اللاعب" autocomplete="nickname">
+   <input id="authEmail" class="search-input" type="email" placeholder="البريد الإلكتروني" autocomplete="email">
+   <input id="authPassword" class="search-input" type="password" minlength="6" placeholder="كلمة المرور (٦ أحرف على الأقل)" autocomplete="new-password">
+  </div>
+  <div class="hero-actions"><button class="btn" onclick="registerKingdomAccount()">إنشاء الحساب</button><button class="btn secondary" onclick="loginKingdomAccount()">تسجيل الدخول</button></div>
+  <p class="muted">يُستخدم البريد الإلكتروني لتسجيل الدخول، واسم اللاعب يظهر داخل اللعبة.</p>
+ </div>
+ <div class="panel" id="signedPanel" hidden><h3 id="signedName">مرحباً</h3><p id="signedDetails"></p><button class="btn secondary" onclick="logoutKingdomAccount()">تسجيل الخروج</button></div>
+ <div class="panel"><h3>بيانات اللاعب</h3><p id="profileStats">سجّل الدخول لعرض ملفك.</p></div>
 </section>
 </main>
 <div class="footer">نموذج واجهة أولي — غير متصل بخدمات الحسابات أو المباريات بعد</div>
@@ -198,6 +210,11 @@
 <div class="modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeModal()">
  <div class="modal-box"><div class="modal-top"><h3 id="modalTitle">تفاصيل البطاقة</h3><button class="close" onclick="closeModal()">إغلاق</button></div><div class="detail-art" id="detailArt">✧</div><div id="modalContent"></div></div>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="cloud/firebase.js"></script>
 <script src="data/cards.js"></script>
 <script src="data/card-images.js"></script>
 <script src="data/abilities.js"></script>
@@ -225,7 +242,7 @@ function openCard(i){const c=cards[i];document.getElementById('modalTitle').text
 function closeModal(){document.getElementById('cardModal').classList.remove('open')}
 function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'})}
 
-let chosenDeck=(()=>{try{const v=JSON.parse(localStorage.getItem('kingdomDeck')||'[]');return Array.isArray(v)?v.filter(id=>cards.some(c=>c.id===id)).slice(0,5):[]}catch{return []}})();let sixthCardId=null;function saveDeck(){try{localStorage.setItem('kingdomDeck',JSON.stringify(chosenDeck))}catch(e){}}
+let chosenDeck=(()=>{try{const v=JSON.parse(localStorage.getItem('kingdomDeck')||'[]');return Array.isArray(v)?v.filter(id=>cards.some(c=>c.id===id)).slice(0,5):[]}catch{return []}})();let sixthCardId=null;function saveDeck(){try{localStorage.setItem('kingdomDeck',JSON.stringify(chosenDeck))}catch(e){}if(window.KingdomCloud&&window.KingdomCloud.configured)window.KingdomCloud.saveDeck(chosenDeck).catch(e=>setCloudMessage(window.KingdomCloud.getError(e),true))}
 function renderDeck(){
  const chosen=chosenDeck.map(id=>cards.find(c=>c.id===id)).filter(Boolean);
  const slots=document.getElementById('deckSlots');
@@ -314,7 +331,37 @@ function resolveLocalRound(){
  }catch(e){alert(e.message)}
 }
 
+
+function setCloudMessage(message,error){const el=document.getElementById('cloudStatus');if(el){el.textContent=String(message||'');el.style.borderColor=error?'#9a4b55':'var(--line)'}}
+function cloudFormValues(){return {displayName:document.getElementById('authName').value,email:document.getElementById('authEmail').value,password:document.getElementById('authPassword').value}}
+async function registerKingdomAccount(){try{await KingdomCloud.register(cloudFormValues());document.getElementById('authPassword').value='';setCloudMessage('تم إنشاء الحساب وتسجيل الدخول.',false)}catch(e){setCloudMessage(KingdomCloud.getError(e),true)}}
+async function loginKingdomAccount(){try{await KingdomCloud.login(cloudFormValues());document.getElementById('authPassword').value='';setCloudMessage('تم تسجيل الدخول بنجاح.',false)}catch(e){setCloudMessage(KingdomCloud.getError(e),true)}}
+async function logoutKingdomAccount(){try{await KingdomCloud.logout();setCloudMessage('تم تسجيل الخروج.',false)}catch(e){setCloudMessage(KingdomCloud.getError(e),true)}}
+function initKingdomCloud(){
+ if(!window.KingdomCloud)return;
+ KingdomCloud.onChange(async({user,profile,configured})=>{
+  const status=document.getElementById('cloudStatus'),authPanel=document.getElementById('authPanel'),signed=document.getElementById('signedPanel');
+  if(!configured){status.innerHTML='<h3>خدمة الحسابات غير مهيأة</h3><p>أضف إعدادات Firebase في firebase-config.js، وفعّل Email/Password وRealtime Database، ثم انشر قواعد الأمان.</p>';return}
+  if(user){
+   authPanel.hidden=true;signed.hidden=false;
+   const name=(profile&&profile.displayName)||user.displayName||'لاعب';
+   document.getElementById('signedName').textContent='مرحباً، '+name;
+   document.getElementById('signedDetails').textContent=user.email||'';
+   document.getElementById('profileStats').textContent='المستوى: '+((profile&&profile.level)||1)+' · الخبرة: '+((profile&&profile.xp)||0)+' · الانتصارات: '+((profile&&profile.wins)||0)+' · العملات: '+((profile&&profile.coins)||0);
+   document.getElementById('accountBadge').textContent=name;
+   status.innerHTML='<h3>متصل بالحساب</h3><p>حسابك نشط. ستُحفظ التشكيلة في قاعدة البيانات عند تعديلها.</p>';
+   try{const deck=await KingdomCloud.loadDeck();if(Array.isArray(deck)){chosenDeck=deck.filter(id=>cards.some(c=>c.id===id)).slice(0,5);localStorage.setItem('kingdomDeck',JSON.stringify(chosenDeck));renderDeck()}}catch(e){setCloudMessage(KingdomCloud.getError(e),true)}
+  }else{
+   authPanel.hidden=false;signed.hidden=true;
+   document.getElementById('accountBadge').textContent='حساب اللاعب';
+   document.getElementById('profileStats').textContent='سجّل الدخول لمزامنة التشكيلة وحفظ ملفك.';
+   status.innerHTML='<h3>غير مسجل الدخول</h3><p>أنشئ حساباً أو سجّل الدخول لاستعمال الحفظ السحابي.</p>';
+  }
+ });
+}
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+initKingdomCloud();
 </script>
 </body>
 </html>
