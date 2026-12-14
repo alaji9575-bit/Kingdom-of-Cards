@@ -34,29 +34,33 @@
       }
     }
     const effects=[],attacks=[];
+    /* Resolve defensive and ability effects first, then calculate every attack. */
     for(const item of normalized){
       const {player,enemy,actor,order}=item;
-      if(order.command==="defend"){
-        actor.guard=Math.max(actor.guard,Math.max(0,Number(order.damageReduction)||0));
-      }else if(order.command==="ability"){
-        if(actor.disabled)continue;
-        const target=order.targetId?getUnit(state,enemy,order.targetId):actor;
-        if(order.disableTargetAbility&&target)target.disabled=true;
-        if(order.heal&&target&&target.alive)target.hp=Math.min(target.maxHp,target.hp+Math.max(0,Math.round(order.heal)));
-        if(order.guard&&target&&target.alive)target.guard=Math.max(target.guard,Math.max(0,Number(order.guard)||0));
-        if(order.powerBonus)actor.bonus+=Math.round(Number(order.powerBonus)||0);
-        effects.push({type:"ability",player,card:actor.name,target:target?.name||null});
-      }else if(order.command==="attack"){
-        const target=getUnit(state,enemy,order.targetId);
-        const reduction=Math.max(target.guard,Math.max(0,Number(order.damageReduction)||0));
-        const bonus=actor.bonus+Math.round(Number(order.powerBonus)||0);
-        const damage=Math.max(0,Math.round(actor.power+bonus)*(1-Math.min(100,reduction)/100));
-        attacks.push({attacker:actor,target,player,damage:Math.max(0,Math.round(damage))});
-      }
+      if(order.command==="defend")actor.guard=Math.max(actor.guard,Math.max(0,Number(order.damageReduction)||0));
+    }
+    for(const item of normalized){
+      const {player,enemy,actor,order}=item;
+      if(order.command!=="ability"||actor.disabled)continue;
+      const target=order.targetId?getUnit(state,enemy,order.targetId):actor;
+      if(order.disableTargetAbility&&target)target.disabled=true;
+      if(order.heal&&target&&target.alive)target.hp=Math.min(target.maxHp,target.hp+Math.max(0,Math.round(order.heal)));
+      if(order.guard&&target&&target.alive)target.guard=Math.max(target.guard,Math.max(0,Number(order.guard)||0));
+      if(order.powerBonus)actor.bonus+=Math.round(Number(order.powerBonus)||0);
+      effects.push({type:"ability",player,card:actor.name,target:target?.name||null});
+    }
+    for(const item of normalized){
+      const {player,enemy,actor,order}=item;
+      if(order.command!=="attack")continue;
+      const target=getUnit(state,enemy,order.targetId);
+      const reduction=Math.max(target.guard,Math.max(0,Number(order.damageReduction)||0));
+      const bonus=actor.bonus+Math.round(Number(order.powerBonus)||0);
+      const damage=Math.max(0,Math.round((actor.power+bonus)*(1-Math.min(100,reduction)/100)));
+      attacks.push({attacker:actor,target,player,damage});
     }
     /* All attacks are calculated before any HP is changed: mutual knockouts resolve together. */
     for(const hit of attacks){hit.target.hp-=hit.damage;effects.push({type:"attack",player:hit.player,attacker:hit.attacker.name,target:hit.target.name,damage:hit.damage})}
-    for(const p of players)for(const unit of state.players[p].units){unit.hp=Math.max(0,unit.hp);if(unit.hp===0)unit.alive=false;unit.guard=0;unit.bonus=0}
+    for(const p of players)for(const unit of state.players[p].units){unit.hp=Math.max(0,unit.hp);if(unit.hp===0)unit.alive=false;unit.guard=0;unit.bonus=0;unit.disabled=false}
     const alive1=state.players.p1.units.some(u=>u.alive),alive2=state.players.p2.units.some(u=>u.alive);
     state.status=alive1&&alive2?"active":alive1?"p1-won":alive2?"p2-won":"draw";
     state.log.push({round:state.round,effects});
