@@ -284,7 +284,7 @@ function queueLocalOrder(){
  const cardId=document.getElementById('labAlly').value,command=document.getElementById('labCommand').value,targetId=document.getElementById('labTarget').value;
  if(!cardId||localOrders.some(o=>o.cardId===cardId)){alert('اختر بطاقة مختلفة لم تُستخدم في هذه الجولة.');return}
  if(command==='attack'&&!targetId){alert('لا يوجد هدف متاح للهجوم.');return}
- localOrders.push({cardId,command,...(command==='attack'?{targetId}:{})});refreshLocalBattle();
+ localOrders.push({cardId,command,...(command==='attack'?{targetId}:command==='defend'?{damageReduction:30}:{})});refreshLocalBattle();
 }
 function resolveLocalRound(){
  if(!localBattle||localBattle.status!=='active'){alert('لا توجد مواجهة نشطة.');return}
