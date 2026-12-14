@@ -43,15 +43,15 @@
 </nav>
 <main>
 <section class="view active" id="home">
- <div class="section-head"><h3>بطاقات مقترحة للتعرّف</h3><span class="muted">نماذج عرض فقط</span></div>
+ <div class="section-head"><h3>بطاقات مقترحة للتعرّف</h3><span class="muted">من سجل البطاقات</span></div>
  <div class="cards" id="featured"></div>
  <div class="panel"><h3>كيف تلعب؟</h3><p>اختر بطاقة أو بطاقتين في كل جولة، وحدد أوامرك وأهدافك سراً. تُكشف القرارات معاً، وتُحسب الهجمات والقدرات بالتزامن. التخطيط أهم من الاندفاع.</p></div>
 </section>
 <section class="view" id="library">
- <div class="section-head"><h3>مكتبة البطاقات</h3><span class="muted">عرض تجريبي للمجموعة</span></div>
+ <div class="section-head"><h3>مكتبة البطاقات</h3><span class="muted">سجل البطاقات الكامل</span></div>
  <div class="filters">
   <select id="rarityFilter" aria-label="تصفية حسب الندرة" onchange="renderCards()"><option value="all">كل الندرات</option><option>عادية</option><option>نادرة</option><option>أسطورية</option><option>مميزة</option><option>خاصة</option></select>
-  <select id="worldFilter" aria-label="تصفية حسب العالم" onchange="renderCards()"><option value="all">كل العوالم</option><option>وقت المغامرة</option><option>سبونجبوب</option><option>غامبول</option><option>مارفل ودي سي</option></select>
+  <select id="worldFilter" aria-label="تصفية حسب العالم" onchange="renderCards()"><option value="all">كل العوالم</option><option>وقت المغامرة</option><option>سبونجبوب</option><option>غامبول</option><option>مارفل ودي سي</option><option>بن 10</option><option>كلارنس</option><option>أبطال التايتنز</option><option>الدببة الثلاثة</option><option>العم جدو</option></select>
  </div>
  <div class="cards" id="libraryCards"></div>
 </section>
@@ -70,8 +70,10 @@
 <div class="modal" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this)closeModal()">
  <div class="modal-box"><div class="modal-top"><h3 id="modalTitle">تفاصيل البطاقة</h3><button class="close" onclick="closeModal()">إغلاق</button></div><div class="detail-art">✧</div><div id="modalContent"></div></div>
 </div>
+<script src="data/cards.js"></script>
 <script>
-const cards=[
+const cards=(window.CARD_CATALOG||[]).map(([id,name,world,rarity,power,hp,ability])=>({id,name,world,rarity,power,hp,ability,symbol:"✧"}));
+/*
 {name:"فين",world:"وقت المغامرة",rarity:"عادية",power:35,hp:65,ability:"تزداد قوته بمقدار ١٠ عندما يصبح تحمله ٣٠ أو أقل، مرة واحدة تلقائياً.",symbol:"⚔"},
 {name:"جيك",world:"وقت المغامرة",rarity:"أسطورية",power:45,hp:85,ability:"يقلل ضرر الهجومين القادمين بنسبة ٣٠٪.",symbol:"✦"},
 {name:"مارسيلين",world:"وقت المغامرة",rarity:"مميزة",power:45,hp:65,ability:"تستعيد ١٥ نقطة تحمل.",symbol:"♫"},
@@ -82,12 +84,12 @@ const cards=[
 {name:"روب",world:"غامبول",rarity:"أسطورية",power:50,hp:85,ability:"يخفض قوة خصم ١٥ ويضيف ١٥ إلى هجومه القادم.",symbol:"♢"},
 {name:"باتمان",world:"مارفل ودي سي",rarity:"مميزة",power:45,hp:80,ability:"يخفض قوة خصم ١٥ ويقلل ضرره القادم ٢٠٪.",symbol:"⬟"},
 {name:"اكس مان",world:"مارفل ودي سي",rarity:"خاصة",power:55,hp:90,ability:"يعطل قدرة خصم ويخفض قوته ١٥ في الجولة نفسها.",symbol:"✦"}
-];
+]; */
 function cls(r){return r==="نادرة"?"rare":r==="أسطورية"?"legendary":r==="خاصة"?"special":r==="مميزة"?"elite":""}
 function worldCls(w){return w==="وقت المغامرة"?"world-adventure":w==="سبونجبوب"?"world-sponge":w==="غامبول"?"world-gumball":w==="مارفل ودي سي"?"world-comics":"world-default"}
 function cardHTML(c,i){return '<article class="card '+cls(c.rarity)+'" tabindex="0" role="button" onclick="openCard('+i+')" onkeydown="if(event.key===\'Enter\')openCard('+i+')"><div class="rarity"><span>'+c.rarity+'</span><span>✧</span></div><h4>'+c.name+'</h4><div class="art '+worldCls(c.world)+'"><span>'+c.symbol+'</span></div><div class="world">'+c.world+'</div><div class="numbers"><div><small>القوة</small><b>'+c.power+'</b></div><div><small>التحمل</small><b>'+c.hp+'</b></div></div><div class="ability-preview"><b>القدرة الخاصة</b>'+c.ability+'</div></article>'}
 function renderCards(){const r=document.getElementById('rarityFilter')?.value||'all',w=document.getElementById('worldFilter')?.value||'all';const filtered=cards.filter(c=>(r==='all'||c.rarity===r)&&(w==='all'||c.world===w));document.getElementById('libraryCards').innerHTML=filtered.length?filtered.map(c=>cardHTML(c,cards.indexOf(c))).join(''):'<div class="empty">لا توجد بطاقات تطابق عوامل التصفية.</div>'}
-function openCard(i){const c=cards[i];document.getElementById('modalTitle').textContent=c.name;document.getElementById('modalContent').innerHTML='<div class="muted">'+c.world+'　•　'+c.rarity+'</div><p><b>القوة:</b> '+c.power+'　 <b>التحمل:</b> '+c.hp+'</p><p><b>القدرة:</b> '+c.ability+'</p><div class="muted">بيانات عرض تجريبية؛ تفاصيل القدرة النهائية تُطابق سجل البطاقات المعتمد قبل الإطلاق.</div>';document.getElementById('cardModal').classList.add('open')}
+function openCard(i){const c=cards[i];document.getElementById('modalTitle').textContent=c.name;document.getElementById('modalContent').innerHTML='<div class="muted">'+c.world+'　•　'+c.rarity+'</div><p><b>القوة:</b> '+c.power+'　 <b>التحمل:</b> '+c.hp+'</p><p><b>القدرة:</b> '+c.ability+'</p><div class="muted"></div>';document.getElementById('cardModal').classList.add('open')}
 function closeModal(){document.getElementById('cardModal').classList.remove('open')}
 function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'})}
 document.getElementById('featured').innerHTML=[0,1,4,8].map(i=>cardHTML(cards[i],i)).join('');
