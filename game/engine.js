@@ -113,7 +113,10 @@
    if(target.guardCharges!==null&&target.guardCharges>0)target.guardCharges-=1;
    attacks.push({attacker:actor,target,player,damage,evaded});
    if(damage>0&&order.extraAttackPower>0&&!actor.disabled&&state.round>=actor.abilityReadyRound){
-    const extraDamage=Math.max(0,Math.round(Number(order.extraAttackPower)*(1-Math.min(100,reduction)/100)));
+    const extraGuard=target.guardCharges===null||target.guardCharges>0?target.guard:0;
+    const extraReduction=Math.max(extraGuard,Math.max(0,Number(order.damageReduction)||0));
+    const extraDamage=Math.max(0,Math.round(Number(order.extraAttackPower)*(1-Math.min(100,extraReduction)/100)));
+    if(target.guardCharges!==null&&target.guardCharges>0)target.guardCharges-=1;
     attacks.push({attacker:actor,target,player,damage:extraDamage,evaded:false,extra:true});
     actor.abilityReadyRound=state.round+Math.max(1,Number(order.extraAttackCooldown)||3);
    }
