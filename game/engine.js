@@ -5,7 +5,7 @@
  const clone=v=>JSON.parse(JSON.stringify(v));
  function unitFromCard(card){
   if(!card||!card.id||!Number.isFinite(Number(card.power))||!Number.isFinite(Number(card.hp)))throw new Error("بطاقة غير صالحة");
-  return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,guardCharges:null,guardNextRound:0,guardChargesNextRound:null,bonus:0,powerPenalty:0,powerPenaltyNextRound:0,outgoingReduction:0,damagedLastRound:false,wasHitThisRound:false,evade:false,disabled:false,disabledNextRound:false,frozen:false,frozenNextRound:false,abilityReadyRound:1,abilityUsed:false,ability:card.abilityEffect||null};
+  return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,guardCharges:null,guardNextRound:0,guardChargesNextRound:null,bonus:0,powerPenalty:0,powerPenaltyNextRound:0,outgoingReduction:0,damagedLastRound:false,wasHitThisRound:false,evade:false,disabled:false,disabledNextRound:false,frozen:false,frozenNextRound:false,abilityReadyRound:1,abilityUsed:false,ability:card.abilityEffect||null,postMatch:card.postMatch||null,hasSuccessfulHit:false,postMatchRewardClaimed:false};
  }
  function createMatch(playerOne,playerTwo){
   if(!Array.isArray(playerOne)||!Array.isArray(playerTwo)||!playerOne.length||!playerTwo.length)throw new Error("يجب توفير بطاقات لكلا اللاعبين");
@@ -13,7 +13,7 @@
    const ids=new Set();
    for(const c of team){if(!c||!c.id||ids.has(String(c.id)))throw new Error("لا يمكن تكرار البطاقة نفسها داخل تشكيلة اللاعب");ids.add(String(c.id))}
   }
-  return {round:1,status:"active",players:{p1:{units:playerOne.map(unitFromCard)},p2:{units:playerTwo.map(unitFromCard)}},log:[]};
+  return {round:1,status:"active",players:{p1:{units:playerOne.map(unitFromCard)},p2:{units:playerTwo.map(unitFromCard)}},rewards:{p1:{coins:0,events:[]},p2:{coins:0,events:[]}},log:[]};
  }
  function getUnit(match,player,id){return match.players[player]?.units.find(u=>u.id===id)||null}
  function normalizeEffects(effect){
@@ -153,7 +153,7 @@
    }
   }
   /* Every hit is calculated before HP changes, so simultaneous knockouts are preserved. */
-  for(const hit of attacks){hit.target.hp-=hit.damage;if(hit.damage>0)hit.target.wasHitThisRound=true;if(hit.evaded)hit.target.evade=false;effects.push({type:"attack",player:hit.player,attacker:hit.attacker.name,target:hit.target.name,damage:hit.damage,evaded:hit.evaded})}
+  for(const hit of attacks){hit.target.hp-=hit.damage;if(hit.damage>0){hit.target.wasHitThisRound=true;hit.attacker.hasSuccessfulHit=true}if(hit.evaded)hit.target.evade=false;effects.push({type:"attack",player:hit.player,attacker:hit.attacker.name,target:hit.target.name,damage:hit.damage,evaded:hit.evaded})}
   /* Post-hit healing only applies if the defender remains alive. */
   for(const p of players)for(const unit of state.players[p].units){
    const spec=unit.ability;
@@ -171,6 +171,15 @@
   }
   const alive1=state.players.p1.units.some(u=>u.alive),alive2=state.players.p2.units.some(u=>u.alive);
   state.status=alive1&&alive2?"active":alive1?"p1-won":alive2?"p2-won":"draw";
+  if(state.status!=="active")for(const p of players)for(const unit of state.players[p].units){
+   const reward=unit.postMatch;
+   if(reward?.type==="bonusCoinsOnHit"&&unit.hasSuccessfulHit&&!unit.postMatchRewardClaimed){
+    const amount=Math.max(0,Math.round(Number(reward.value)||0));
+    state.rewards[p].coins+=amount;
+    state.rewards[p].events.push({card:unit.name,type:reward.type,coins:amount});
+    unit.postMatchRewardClaimed=true;
+   }
+  }
   state.log.push({round:state.round,effects});state.round+=1;return state;
  }
  root.KingdomBattleEngine={createMatch,resolveRound};
