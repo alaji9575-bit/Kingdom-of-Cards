@@ -64,7 +64,7 @@ window.CARD_ABILITIES = {
  "cl-chad":{type:"heal",value:10,target:"ally",cooldown:2},
  "cl-gilben":{type:"damageReduction",value:35,target:"self",cooldown:2},
  "cl-joshua":{type:"powerBonus",value:10,target:"self",cooldown:2},
- "cl-camden":{type:"powerBonus",value:10,target:"self",chance:30,trigger:"damagedLastRound",cooldown:2},
+ "cl-camden":{type:"powerBonus",value:10,target:"self",chance:30,trigger:"willBeAttacked",cooldown:2},
  "cl-baker":{type:"heal",value:15,target:"ally",cooldown:2},
  "cl-amy":{type:"powerBonus",value:15,target:"ally",cooldown:3},
  "tt-beastboy":{type:"damageReduction",value:35,target:"self",cooldown:2},
@@ -94,4 +94,9 @@ window.CARD_ABILITIES = {
  "wb-chloe":{type:"powerBonus",value:10,target:"ally",cooldown:2},
  "ug-billy-bag":{random:true,choices:{power:{effects:[{type:"powerBonus",value:20,target:"self"}]},heal:{effects:[{type:"heal",value:20,target:"ally"}]},guard:{effects:[{type:"damageReduction",value:30,target:"self"}]}},cooldown:3},
  "ug-truck":{random:true,choices:{power:{effects:[{type:"powerBonus",value:25,target:"self"}]},heal:{effects:[{type:"heal",value:25,target:"ally"}]},guard:{effects:[{type:"damageReduction",value:40,target:"self"}]}},cooldown:3}
+};
+
+/* مكافآت ما بعد المباراة — تُفعّل عند بناء نظام الاقتصاد، وليست أوامر قتال. */
+window.CARD_POST_MATCH = {
+ "sp-krabs":{type:"bonusCoinsOnHit",value:15,once:true}
 };
