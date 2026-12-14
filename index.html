@@ -278,7 +278,7 @@ function refreshLocalBattle(){
  if(living.some(u=>u.id===prev))sel.value=prev;
  document.getElementById('labTarget').innerHTML=localBattle.players.p2.units.filter(u=>u.alive).map(u=>'<option value="'+u.id+'">'+u.name+'</option>').join('');
  document.getElementById('labAllyTarget').innerHTML=localBattle.players.p1.units.filter(u=>u.alive).map(u=>'<option value="'+u.id+'">'+u.name+'</option>').join('');
- document.getElementById('labQueue').textContent=localOrders.length?localOrders.map(o=>localBattle.players.p1.units.find(u=>u.id===o.cardId)?.name+' — '+(o.command==='attack'?'هجوم على '+(localBattle.players.p2.units.find(u=>u.id===o.targetId)?.name||''):o.command==='ability'?'قدرة خاصة':'دفاع/احتفاظ')).join(' | '):'لا توجد قرارات للجولة الحالية.';
+ document.getElementById('labQueue').textContent=localOrders.length?localOrders.map(o=>{const modeName={attack:'زيادة الهجوم',defend:'الحماية',heal:'استعادة التحمل',power:'زيادة الهجوم',guard:'الحماية'}[o.abilityMode]||'';return localBattle.players.p1.units.find(u=>u.id===o.cardId)?.name+' — '+(o.command==='attack'?'هجوم على '+(localBattle.players.p2.units.find(u=>u.id===o.targetId)?.name||''):o.command==='ability'?'قدرة خاصة '+(modeName?'('+modeName+')':'')+(o.allyTargetId?' على '+(localBattle.players.p1.units.find(u=>u.id===o.allyTargetId)?.name||'الحليف'):'')+(o.targetId?' ضد '+(localBattle.players.p2.units.find(u=>u.id===o.targetId)?.name||'الخصم'):''):o.command==='defend'?'دفاع':'احتفاظ')}).join(' | '):'لا توجد قرارات للجولة الحالية.';
 }
 function queueLocalOrder(){
  if(!localBattle||localBattle.status!=='active'){alert('ابدأ مواجهة تدريبية أولاً.');return}
@@ -308,7 +308,7 @@ function resolveLocalRound(){
  try{
   localBattle=KingdomBattleEngine.resolveRound(localBattle,{p1:localOrders,p2:cpu});
   const last=localBattle.log[localBattle.log.length-1];
-  document.getElementById('labBattleLog').textContent=last.effects.map(e=>e.type==='attack'?(e.evaded?e.target+' تفادى هجوم '+e.attacker+'.':e.attacker+' هاجم '+e.target+' وألحق '+e.damage+' ضرراً.'):e.card+' استخدم قدرة ('+e.effect+') على '+(e.target||'نفسه')).join(' | ')||'لم تقع هجمات في هذه الجولة.';
+  document.getElementById('labBattleLog').textContent=last.effects.map(e=>e.type==='attack'?(e.evaded?e.target+' تفادى هجوم '+e.attacker+'.':e.attacker+' هاجم '+e.target+' وألحق '+e.damage+' ضرراً.'+(e.extra?' (ضربة إضافية)':'')):e.type==='passive'?e.card+' فعّل قدرة تلقائية'+(e.success===false?' ولم تنجح هذه المرة.':e.healed?' واستعاد '+e.healed+' من التحمل.':'.'):e.card+' استخدم قدرة ('+e.effect+') على '+(e.target||'نفسه')).join(' | ')||'لم تقع هجمات في هذه الجولة.';
   localOrders=[];refreshLocalBattle();
   if(localBattle.status!=='active')document.getElementById('labBattleLog').textContent+=' — '+(localBattle.status==='p1-won'?'انتصرت!':localBattle.status==='p2-won'?'خسرت المواجهة.':'انتهت بالتعادل.');
  }catch(e){alert(e.message)}
