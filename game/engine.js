@@ -57,6 +57,7 @@
    if(spec.trigger==="damagedLastRound"&&!actor.damagedLastRound)throw new Error("تحتاج هذه القدرة إلى أن تكون البطاقة قد تعرضت لهجوم في الجولة السابقة.");
    if(spec.trigger==="notDamagedLastRound"&&actor.damagedLastRound)throw new Error("لا يمكن تفعيل هذه القدرة بعد تعرض البطاقة لهجوم في الجولة السابقة.");
    if(spec.trigger==="allyAttacked"&&!orders[enemy].some(o=>o.command==="attack"&&state.players[player].units.some(u=>u.id===o.targetId)))throw new Error("لم يتعرض أي حليف لهجوم في هذه الجولة.");
+   if(spec.trigger==="willBeAttacked"&&!orders[enemy].some(o=>o.command==="attack"&&o.targetId===actor.id))throw new Error("هذه القدرة لا تتفعل إلا إذا اختارك الخصم هدفاً للهجوم.");
    item.abilitySpec=spec;
    if(Number(spec.chance)>0&&Math.random()*100>=Number(spec.chance)){item.failedChance=true;item.abilityEffects=[];continue}
    item.abilityEffects=normalizeEffects(spec).map(part=>{
