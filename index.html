@@ -179,7 +179,7 @@
  <p class="muted">ساحة تدريب على الجهاز نفسه، وليست مباراة شبكية. اختر قراراً لبطاقة أو بطاقتين ثم نفّذ الجولة بالتزامن مع قرارات الخصم الآلية.</p>
  <div class="filters"><button class="btn" onclick="startLocalBattle()">بدء مواجهة تدريبية</button><button class="btn secondary" onclick="resetLocalBattle()">إعادة الضبط</button></div>
  <div id="localBattleState" class="arena-note">ابدأ مواجهة تدريبية لتجهيز ست بطاقات لكل طرف.</div>
- <div class="filters" style="margin-top:12px"><select id="labAlly" aria-label="بطاقتك"></select><select id="labCommand" aria-label="الأمر"><option value="attack">هجوم</option><option value="defend">دفاع</option><option value="hold">احتفاظ</option></select><select id="labTarget" aria-label="هدف الهجوم"></select><button class="btn" onclick="queueLocalOrder()">إضافة القرار</button></div>
+ <div class="filters" style="margin-top:12px"><select id="labAlly" aria-label="بطاقتك"></select><select id="labCommand" aria-label="الأمر"><option value="attack">هجوم</option><option value="defend">دفاع</option><option value="ability">قدرة خاصة</option><option value="hold">احتفاظ</option></select><select id="labTarget" aria-label="هدف الهجوم"></select><button class="btn" onclick="queueLocalOrder()">إضافة القرار</button></div>
  <div id="labQueue" class="arena-note">لا توجد قرارات للجولة الحالية.</div>
  <button class="btn" style="margin-top:12px" onclick="resolveLocalRound()">تأكيد قراراتي وتنفيذ الجولة</button>
  <div id="labBattleLog" class="arena-note" style="margin-top:12px">سجل المعركة سيظهر هنا.</div>
@@ -200,6 +200,7 @@
 </div>
 <script src="data/cards.js"></script>
 <script src="data/card-images.js"></script>
+<script src="data/abilities.js"></script>
 <script src="game/engine.js"></script>
 <script>
 const cards=(window.CARD_CATALOG||[]).map(([id,name,world,rarity,power,hp,ability])=>({id,name,world,rarity,power,hp,ability,image:(window.CARD_IMAGES||{})[id]||null,symbol:"✧"}));
@@ -276,7 +277,7 @@ function refreshLocalBattle(){
  sel.innerHTML=living.map(u=>'<option value="'+u.id+'">'+u.name+'</option>').join('');
  if(living.some(u=>u.id===prev))sel.value=prev;
  document.getElementById('labTarget').innerHTML=localBattle.players.p2.units.filter(u=>u.alive).map(u=>'<option value="'+u.id+'">'+u.name+'</option>').join('');
- document.getElementById('labQueue').textContent=localOrders.length?localOrders.map(o=>localBattle.players.p1.units.find(u=>u.id===o.cardId)?.name+' — '+(o.command==='attack'?'هجوم على '+(localBattle.players.p2.units.find(u=>u.id===o.targetId)?.name||''):o.command==='defend'?'دفاع':'احتفاظ')).join(' | '):'لا توجد قرارات للجولة الحالية.';
+ document.getElementById('labQueue').textContent=localOrders.length?localOrders.map(o=>localBattle.players.p1.units.find(u=>u.id===o.cardId)?.name+' — '+(o.command==='attack'?'هجوم على '+(localBattle.players.p2.units.find(u=>u.id===o.targetId)?.name||''):o.command==='ability'?'قدرة خاصة':'دفاع/احتفاظ')).join(' | '):'لا توجد قرارات للجولة الحالية.';
 }
 function queueLocalOrder(){
  if(!localBattle||localBattle.status!=='active'){alert('ابدأ مواجهة تدريبية أولاً.');return}
@@ -284,7 +285,10 @@ function queueLocalOrder(){
  const cardId=document.getElementById('labAlly').value,command=document.getElementById('labCommand').value,targetId=document.getElementById('labTarget').value;
  if(!cardId||localOrders.some(o=>o.cardId===cardId)){alert('اختر بطاقة مختلفة لم تُستخدم في هذه الجولة.');return}
  if(command==='attack'&&!targetId){alert('لا يوجد هدف متاح للهجوم.');return}
- localOrders.push({cardId,command,...(command==='attack'?{targetId}:command==='defend'?{damageReduction:30}:{})});refreshLocalBattle();
+ const card=cards.find(c=>c.id===cardId),effect=(window.CARD_ABILITIES||{})[cardId];
+ if(command==='ability'&&!effect){alert('قدرة هذه البطاقة لم تُحوّل إلى تأثير آلي بعد؛ اختر بطاقة أخرى أو أمراً مختلفاً.');return}
+ if(command==='ability'&&effect.target==='enemy'&&!targetId){alert('اختر بطاقة خصم لتطبيق القدرة عليها.');return}
+ localOrders.push({cardId,command,...(command==='attack'?{targetId}:command==='defend'?{damageReduction:30}:command==='ability'?{targetId,effect}:{})});refreshLocalBattle();
 }
 function resolveLocalRound(){
  if(!localBattle||localBattle.status!=='active'){alert('لا توجد مواجهة نشطة.');return}
@@ -295,7 +299,7 @@ function resolveLocalRound(){
  try{
   localBattle=KingdomBattleEngine.resolveRound(localBattle,{p1:localOrders,p2:cpu});
   const last=localBattle.log[localBattle.log.length-1];
-  document.getElementById('labBattleLog').textContent=last.effects.map(e=>e.type==='attack'?e.attacker+' هاجم '+e.target+' وألحق '+e.damage+' ضرراً.':e.card+' استخدم قدرة على '+(e.target||'نفسه')).join(' | ')||'لم تقع هجمات في هذه الجولة.';
+  document.getElementById('labBattleLog').textContent=last.effects.map(e=>e.type==='attack'?(e.evaded?e.target+' تفادى هجوم '+e.attacker+'.':e.attacker+' هاجم '+e.target+' وألحق '+e.damage+' ضرراً.'):e.card+' استخدم قدرة ('+e.effect+') على '+(e.target||'نفسه')).join(' | ')||'لم تقع هجمات في هذه الجولة.';
   localOrders=[];refreshLocalBattle();
   if(localBattle.status!=='active')document.getElementById('labBattleLog').textContent+=' — '+(localBattle.status==='p1-won'?'انتصرت!':localBattle.status==='p2-won'?'خسرت المواجهة.':'انتهت بالتعادل.');
  }catch(e){alert(e.message)}
