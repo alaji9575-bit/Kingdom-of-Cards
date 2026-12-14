@@ -3,7 +3,8 @@
  "use strict";
  const config=root.KINGDOM_FIREBASE_CONFIG||{};
  const configured=!!(config.apiKey&&config.authDomain&&config.projectId&&config.databaseURL&&config.appId&&!String(config.apiKey).includes("ضع_"));
- let app=null,auth=null,db=null,persistenceReady=Promise.resolve(),currentUser=null,profile=null,currentRoom=null,roomListeners=null;\n const roomCallbacks=[];
+ let app=null,auth=null,db=null,persistenceReady=Promise.resolve(),currentUser=null,profile=null,currentRoom=null,roomListeners=null;
+ const roomCallbacks=[];
  const listeners=[];
  function notify(){listeners.forEach(fn=>{try{fn({user:currentUser,profile,configured})}catch(e){console.error(e)}})}
  function ensure(){if(!configured)throw new Error("لم تُضف إعدادات Firebase بعد. راجع ملف firebase-config.js.");if(!auth){app=root.firebase.apps.length?root.firebase.app():root.firebase.initializeApp(config);auth=root.firebase.auth();db=root.firebase.database();persistenceReady=auth.setPersistence(root.firebase.auth.Auth.Persistence.LOCAL)}return {auth,db,persistenceReady}}
