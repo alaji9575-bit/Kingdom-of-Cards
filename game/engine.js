@@ -6,7 +6,7 @@
   const clone=v=>JSON.parse(JSON.stringify(v));
   function unitFromCard(card){
     if(!card||!card.id)throw new Error("بطاقة غير صالحة");
-    return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,bonus:0,powerPenalty:0,evade:false,disabled:false,abilityReadyRound:1,abilityUsed:false};
+    return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,bonus:0,powerPenalty:0,evade:false,disabled:false,disabledNextRound:false,abilityReadyRound:1,abilityUsed:false};
   }
   function createMatch(playerOne,playerTwo){
     if(!Array.isArray(playerOne)||!Array.isArray(playerTwo)||!playerOne.length||!playerTwo.length)throw new Error("يجب توفير بطاقات لكلا اللاعبين");
@@ -16,6 +16,7 @@
   function resolveRound(previous,orders){
     if(!previous||previous.status!=="active")throw new Error("المباراة ليست نشطة");
     const state=clone(previous),players=["p1","p2"];
+    for(const p of players)for(const unit of state.players[p].units){unit.disabled=!!unit.disabledNextRound;unit.disabledNextRound=false}
     for(const p of players){if(!Array.isArray(orders[p]))throw new Error("قرارات اللاعبين غير مكتملة")}
     const normalized=[];
     for(const p of players){
@@ -52,7 +53,7 @@
         if(effect.target==="enemy"&&(!target||!target.alive))throw new Error("اختر هدفاً صالحاً للقدرة.");
         item.abilityTarget=target;
         item.abilityEffect=effect;
-        if(effect.type==="disableAbility")target.disabled=true;
+        if(effect.type==="disableAbility"){if(effect.timing==="nextRound")target.disabledNextRound=true;else target.disabled=true;}
       }
     }
     for(const item of normalized){
@@ -62,7 +63,7 @@
       if(effect.type==="powerBonus")actor.bonus+=value;
       else if(effect.type==="damageReduction")actor.guard=Math.max(actor.guard,value);
       else if(effect.type==="heal"&&target.alive)target.hp=Math.min(target.maxHp,target.hp+value);
-      else if(effect.type==="disableAbility")target.disabled=true;
+      else if(effect.type==="disableAbility"){if(effect.timing==="nextRound")target.disabledNextRound=true;else target.disabled=true;}
       else if(effect.type==="evade")actor.evade=true;
       else if(effect.type==="powerReduction")target.powerPenalty=Math.max(target.powerPenalty,value);
       else throw new Error("نوع قدرة غير مدعوم.");
