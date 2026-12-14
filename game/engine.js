@@ -9,8 +9,10 @@
  }
  function createMatch(playerOne,playerTwo){
   if(!Array.isArray(playerOne)||!Array.isArray(playerTwo)||!playerOne.length||!playerTwo.length)throw new Error("يجب توفير بطاقات لكلا اللاعبين");
-  const ids=new Set();
-  for(const c of [...playerOne,...playerTwo]){if(ids.has(String(c.id)))throw new Error("لا يمكن تكرار البطاقة نفسها في طرفي المواجهة");ids.add(String(c.id))}
+  for(const team of [playerOne,playerTwo]){
+   const ids=new Set();
+   for(const c of team){if(!c||!c.id||ids.has(String(c.id)))throw new Error("لا يمكن تكرار البطاقة نفسها داخل تشكيلة اللاعب");ids.add(String(c.id))}
+  }
   return {round:1,status:"active",players:{p1:{units:playerOne.map(unitFromCard)},p2:{units:playerTwo.map(unitFromCard)}},log:[]};
  }
  function getUnit(match,player,id){return match.players[player]?.units.find(u=>u.id===id)||null}
@@ -56,7 +58,7 @@
    if(spec.trigger==="hp50"&&actor.hp>50)throw new Error("تُفعّل هذه القدرة عندما يصبح التحمل ٥٠ أو أقل.");
    if(spec.trigger==="damagedLastRound"&&!actor.damagedLastRound)throw new Error("تحتاج هذه القدرة إلى أن تكون البطاقة قد تعرضت لهجوم في الجولة السابقة.");
    if(spec.trigger==="notDamagedLastRound"&&actor.damagedLastRound)throw new Error("لا يمكن تفعيل هذه القدرة بعد تعرض البطاقة لهجوم في الجولة السابقة.");
-   if(spec.trigger==="allyAttacked"&&!orders[enemy].some(o=>o.command==="attack"&&state.players[player].units.some(u=>u.id===o.targetId)))throw new Error("لم يتعرض أي حليف لهجوم في هذه الجولة.");
+   if(spec.trigger==="allyAttacked"&&!orders[enemy].some(o=>o.command==="attack"&&state.players[item.player].units.some(u=>u.id===o.targetId)))throw new Error("لم يتعرض أي حليف لهجوم في هذه الجولة.");
    if(spec.trigger==="willBeAttacked"&&!orders[enemy].some(o=>o.command==="attack"&&o.targetId===actor.id))throw new Error("هذه القدرة لا تتفعل إلا إذا اختارك الخصم هدفاً للهجوم.");
    item.abilitySpec=spec;
    if(Number(spec.chance)>0&&Math.random()*100>=Number(spec.chance)){item.failedChance=true;item.abilityEffects=[];continue}
@@ -100,14 +102,14 @@
    const {player,enemy,actor,order}=item;
    if(order.command!=="attack"||actor.frozen)continue;
    const target=getUnit(state,enemy,order.targetId);
-   const evaded=target.evade&&!evadedThisRound.has(target.id);
-   if(evaded)evadedThisRound.add(target.id);
+   const evaded=target.evade&&!evadedThisRound.has(target);
+   if(evaded)evadedThisRound.add(target);
    const activeGuard=target.guardCharges===null||target.guardCharges>0?target.guard:0;
    const reduction=Math.max(activeGuard,Math.max(0,Number(order.damageReduction)||0));
    const bonus=actor.bonus+Math.round(Number(order.powerBonus)||0);
    const outgoing=Math.min(100,Math.max(0,actor.outgoingReduction||0));
    const damage=evaded?0:Math.max(0,Math.round((actor.power+bonus-Math.max(0,actor.powerPenalty))*(1-Math.min(100,reduction)/100)*(1-outgoing/100)));
-   actor.bonus=0;if(actor.outgoingReduction)actor.outgoingReduction=0;
+   actor.bonus=0;actor.powerPenalty=0;if(actor.outgoingReduction)actor.outgoingReduction=0;
    if(target.guardCharges!==null&&target.guardCharges>0)target.guardCharges-=1;
    attacks.push({attacker:actor,target,player,damage,evaded});
    if(damage>0&&order.extraAttackPower>0&&!actor.disabled&&state.round>=actor.abilityReadyRound){
@@ -121,7 +123,7 @@
   for(const p of players)for(const unit of state.players[p].units){
    unit.hp=Math.max(0,unit.hp);if(unit.hp===0)unit.alive=false;
    unit.damagedLastRound=unit.wasHitThisRound;unit.wasHitThisRound=false;
-   if(unit.guardCharges===null||unit.guardCharges<=0){unit.guard=0;unit.guardCharges=null}unit.powerPenalty=0;unit.outgoingReduction=0;unit.evade=false;unit.disabled=false;unit.frozen=false;
+   if(unit.guardCharges===null||unit.guardCharges<=0){unit.guard=0;unit.guardCharges=null}unit.evade=false;unit.disabled=false;unit.frozen=false;
   }
   const alive1=state.players.p1.units.some(u=>u.alive),alive2=state.players.p2.units.some(u=>u.alive);
   state.status=alive1&&alive2?"active":alive1?"p1-won":alive2?"p2-won":"draw";
