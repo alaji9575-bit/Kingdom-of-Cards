@@ -124,6 +124,7 @@
  <button data-view="arena" onclick="showView('arena')">ساحة المعركة</button>
  <button data-view="store" onclick="showView('store')">المتجر</button>
  <button data-view="profile" onclick="showView('profile')">الملف الشخصي</button>
+ <button data-view="rooms" onclick="showView('rooms')">الغرف الخاصة</button>
 </nav>
 <main>
 <section class="view active" id="home">
@@ -203,6 +204,27 @@
  </div>
  <div class="panel" id="signedPanel" hidden><h3 id="signedName">مرحباً</h3><p id="signedDetails"></p><button class="btn secondary" onclick="logoutKingdomAccount()">تسجيل الخروج</button></div>
  <div class="panel"><h3>بيانات اللاعب</h3><p id="profileStats">سجّل الدخول لعرض ملفك.</p></div>
+</section>
+<section class="view" id="rooms">
+ <div class="section-head"><h3>الغرف الخاصة</h3><span class="muted">لاعبان · لكل لاعب جهازه</span></div>
+ <div class="panel">
+  <h3>إنشاء غرفة</h3>
+  <p>أنشئ غرفة خاصة واحصل على رمز من ٦ أحرف أو أرقام، ثم أرسله للاعب الآخر.</p>
+  <button class="btn" onclick="createKingdomRoom()">إنشاء غرفة جديدة</button>
+ </div>
+ <div class="panel">
+  <h3>الانضمام إلى غرفة</h3>
+  <div class="filters"><input class="search-input" id="roomCodeInput" maxlength="6" placeholder="أدخل رمز الغرفة" autocomplete="off"></div>
+  <button class="btn secondary" onclick="joinKingdomRoom()">انضمام</button>
+ </div>
+ <div class="panel" id="roomStatus"><h3>حالة الغرفة</h3><p>سجّل الدخول لإنشاء غرفة أو الانضمام إليها.</p></div>
+ <div class="panel" id="activeRoomPanel" hidden>
+  <h3>غرفتك الحالية</h3>
+  <p>رمز الغرفة: <strong id="activeRoomCode">------</strong></p>
+  <p id="activeRoomDetails"></p>
+  <button class="btn secondary" onclick="leaveKingdomRoom()">مغادرة الغرفة</button>
+ </div>
+ <p class="muted">هذه المرحلة تنشئ الغرفة وتدير عضويتها فقط. لم يبدأ بعد تبادل قرارات القتال أو مزامنة الجولات.</p>
 </section>
 </main>
 <div class="footer">نموذج واجهة أولي — غير متصل بخدمات الحسابات أو المباريات بعد</div>
@@ -360,7 +382,23 @@ function initKingdomCloud(){
  });
 }
 
+
+function kingdomPlayerName(){const badge=document.getElementById('accountBadge').textContent.trim();return badge&&badge!=='حساب اللاعب'?badge:document.getElementById('authName').value.trim()||'لاعب'}
+function showRoomMessage(message,error){const el=document.getElementById('roomStatus');el.innerHTML='<h3>حالة الغرفة</h3><p></p>';el.querySelector('p').textContent=message;el.style.borderColor=error?'#9a4b55':'var(--line)'}
+async function createKingdomRoom(){try{const room=await KingdomCloud.createRoom(kingdomPlayerName());showRoomMessage('تم إنشاء الغرفة بنجاح. أرسل الرمز للاعب الثاني.',false);renderKingdomRoom(room)}catch(e){showRoomMessage(KingdomCloud.getError(e),true)}}
+async function joinKingdomRoom(){try{const code=document.getElementById('roomCodeInput').value;const room=await KingdomCloud.joinRoom(code,kingdomPlayerName());showRoomMessage('انضممت إلى الغرفة بنجاح.',false);renderKingdomRoom(room)}catch(e){showRoomMessage(KingdomCloud.getError(e),true)}}
+async function leaveKingdomRoom(){try{await KingdomCloud.leaveRoom();showRoomMessage('غادرت الغرفة.',false);renderKingdomRoom(null)}catch(e){showRoomMessage(KingdomCloud.getError(e),true)}}
+function renderKingdomRoom(room){
+ const panel=document.getElementById('activeRoomPanel');
+ if(!room){panel.hidden=true;return}
+ panel.hidden=false;document.getElementById('activeRoomCode').textContent=room.code;
+ const members=Object.values(room.members||{}).map(m=>m.displayName||'لاعب');
+ document.getElementById('activeRoomDetails').textContent='الحالة: '+(room.meta.status==='waiting'?'بانتظار اللاعب الثاني':room.meta.status==='closed'?'مغلقة':'قيد التجهيز')+' · اللاعبون ('+members.length+'/2): '+members.join(' — ');
+}
+function initKingdomRooms(){if(!window.KingdomCloud)return;KingdomCloud.onRoomChange(renderKingdomRoom)}
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+initKingdomRooms();
 initKingdomCloud();
 </script>
 </body>
