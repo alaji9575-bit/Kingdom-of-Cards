@@ -52,7 +52,7 @@
     const spec=actor.ability;
     if(!actor.alive||!spec||!spec.automatic||actor.disabled||(spec.once&&actor.abilityUsed)||state.round<actor.abilityReadyRound)continue;
     const trigger=spec.trigger;
-    const ready=trigger==="always"||(trigger==="lowHp"&&actor.hp<=30)||(trigger==="hp50"&&actor.hp<=50)||(trigger==="notDamagedLastRound"&&!actor.damagedLastRound)||(trigger==="allyAttacked"&&alliesAttacked)||(trigger==="willBeAttacked"&&orders[enemy].some(o=>o.command==="attack"&&o.targetId===actor.id));
+    const ready=trigger==="always"||(trigger==="lowHp"&&actor.hp<=30)||(trigger==="hp50"&&actor.hp<=50)||(trigger==="damagedLastRound"&&actor.damagedLastRound)||(trigger==="notDamagedLastRound"&&!actor.damagedLastRound)||(trigger==="allyAttacked"&&alliesAttacked)||(trigger==="willBeAttacked"&&orders[enemy].some(o=>o.command==="attack"&&o.targetId===actor.id));
     if(!ready)continue;
     const chance=Number(spec.chance)||100,success=Math.random()*100<chance;
     if(success&&spec.type==="powerBonus")actor.bonus+=Math.max(0,Math.round(Number(spec.value)||0));
