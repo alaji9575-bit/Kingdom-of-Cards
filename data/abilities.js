@@ -33,7 +33,7 @@ window.CARD_ABILITIES = {
  "ben-vilgax":{type:"powerBonus",value:20,target:"self",cooldown:3},
  "ben-kevin":{effects:[{type:"damageReduction",value:30,target:"self"},{type:"powerBonus",value:10,target:"self"}],cooldown:3},
  "at-bubblegum":{type:"damageReduction",value:30,target:"ally",cooldown:2},
- "at-bmo":{choices:{power:{effects:[{type:"powerBonus",value:10,target:"ally"}]},guard:{effects:[{type:"damageReduction",value:20,target:"ally"}]}},cooldown:2},
+ "at-bmo":{choices:{attack:{effects:[{type:"powerBonus",value:10,target:"ally"}]},defend:{effects:[{type:"damageReduction",value:20,target:"ally"}]}},cooldown:2},
  "at-lemongrab":{type:"powerBonus",value:15,target:"self",once:true,trigger:"lowHp"},
  "at-lich":{type:"powerReduction",value:10,target:"allEnemies",timing:"nextRound",cooldown:3},
  "sp-snail":{type:"evade",value:1,target:"self",once:true},
