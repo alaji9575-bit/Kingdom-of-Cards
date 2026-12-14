@@ -46,7 +46,8 @@
   for(const item of normalized){
    const {enemy,actor,order}=item;
    if(order.command!=="ability"||actor.disabled)continue;
-   const spec=order.effect;
+   let spec=order.effect;
+   if(spec&&spec.choices){spec={...spec,...(spec.choices[order.abilityMode]||{})};if(!spec.effects)throw new Error("اختر نمط القدرة أولاً.");}
    if(!spec)throw new Error("هذه البطاقة لا تملك قدرة مفعّلة في نسخة التدريب بعد.");
    if(actor.abilityUsed&&spec.once)throw new Error("هذه القدرة استُخدمت بالفعل في المباراة.");
    if(state.round<actor.abilityReadyRound)throw new Error("القدرة ما زالت في فترة الانتظار.");
