@@ -106,5 +106,18 @@ const round = (s,p1=[],p2=[]) => E.resolveRound(s,{p1,p2});
  s=round(s,[{cardId:"pearl",command:"attack",targetId:"foe"}],[]);
  assert.equal(s.players.p2.units[0].hp,60);
 }
+{
+ const krabs={...card("krabs",30,70),postMatch:{type:"bonusCoinsOnHit",value:15,once:true}};
+ let s=E.createMatch([krabs],[card("target",10,20)]);
+ s=round(s,[{cardId:"krabs",command:"attack",targetId:"target"}],[]);
+ assert.equal(s.status,"p1-won");
+ assert.equal(s.rewards.p1.coins,15);
+}
+{
+ const krabs={...card("krabs",30,70),postMatch:{type:"bonusCoinsOnHit",value:15,once:true}};
+ let s=E.createMatch([krabs],[card("enemy",100,100)]);
+ s=round(s,[{cardId:"krabs",command:"hold"}],[{cardId:"enemy",command:"attack",targetId:"krabs"}]);
+ assert.equal(s.rewards.p1.coins,0);
+}
 assert.doesNotThrow(()=>E.createMatch([card("same")],[card("same")]));
-console.log("Battle engine tests passed (15 cases).");
+console.log("Battle engine tests passed (17 cases).");
