@@ -1,0 +1,31 @@
+/* تأثيرات القدرات المنظمة — لا تُستنتج من الوصف وقت التشغيل.
+   الصيغ المدعومة هنا محددة صراحة؛ أي بطاقة غير مدرجة تبقى قدرتها غير مفعّلة في التدريب حتى مراجعتها. */
+window.CARD_ABILITIES = {
+ "ben-heatblast":{type:"powerBonus",value:15,target:"self",cooldown:2},
+ "ben-fourarms":{type:"powerBonus",value:20,target:"self",cooldown:2},
+ "ben-xlr8":{type:"evade",value:1,target:"self",cooldown:2},
+ "ben-diamondhead":{type:"damageReduction",value:35,target:"self",cooldown:2},
+ "ben-upgrade":{type:"disableAbility",target:"enemy",once:true},
+ "ben-ghostfreak":{type:"damageReduction",value:40,target:"self",cooldown:2},
+ "at-finn":{type:"powerBonus",value:10,target:"self",once:true,trigger:"lowHp"},
+ "at-marceline":{type:"heal",value:15,target:"self",cooldown:2},
+ "at-iceking":{type:"disableAbility",target:"enemy",once:true},
+ "at-flameprincess":{type:"powerBonus",value:15,target:"self",cooldown:2},
+ "at-fern":{type:"powerBonus",value:15,target:"self",cooldown:2},
+ "sp-spongebob":{type:"damageReduction",value:30,target:"self",cooldown:2},
+ "sp-sandy":{type:"powerBonus",value:10,target:"self",cooldown:2},
+ "sp-plankton":{type:"disableAbility",target:"enemy",once:true},
+ "sp-puff":{type:"damageReduction",value:40,target:"self",cooldown:3},
+ "sp-larry":{type:"damageReduction",value:30,target:"self",cooldown:2},
+ "gu-banana-joe":{type:"powerReduction",value:10,target:"enemy",cooldown:2},
+ "gu-tobias":{type:"powerBonus",value:15,target:"self",cooldown:2},
+ "com-spiderman":{type:"evade",value:1,target:"self",cooldown:2},
+ "com-hulk":{type:"powerBonus",value:10,target:"self",once:true,trigger:"lowHp"},
+ "com-superman":{type:"powerBonus",value:20,target:"self",cooldown:3},
+ "com-flash":{type:"evade",value:1,target:"self",cooldown:3},
+ "com-wolverine":{type:"heal",value:20,target:"self",cooldown:3},
+ "tt-starfire":{type:"powerBonus",value:15,target:"self",cooldown:2},
+ "tt-cyborg":{type:"powerBonus",value:20,target:"self",cooldown:3},
+ "wb-shihab":{type:"powerBonus",value:15,target:"self",cooldown:2},
+ "ug-pizza-steve":{type:"powerBonus",value:15,target:"self",cooldown:2}
+};
