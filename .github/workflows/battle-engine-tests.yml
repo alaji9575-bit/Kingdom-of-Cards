@@ -16,5 +16,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check JavaScript syntax
+        run: node --check cloud/firebase.js && node --check firebase-config.js && node --check game/engine.js
+      - name: Validate Firebase database rules JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('database.rules.json','utf8'))"
       - name: Run battle engine regression tests
         run: node tests/battle-engine.test.js
