@@ -3,7 +3,7 @@
 window.KINGDOM_FIREBASE_CONFIG = {
   apiKey: "AIzaSyAJjzw2T1gnve2V_pSMrIIoSqlpZohcjLY",
   authDomain: "kingdom-of-cards.firebaseapp.com",
-  databaseURL: "ضع_databaseURL_هنا",
+  databaseURL: "https://kingdom-of-cards-default-rtdb.europe-west1.firebasedatabase.app/",
   projectId: "kingdom-of-cards",
   storageBucket: "kingdom-of-cards.firebasestorage.app",
   messagingSenderId: "417778442122",
