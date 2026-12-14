@@ -80,11 +80,12 @@
       const reduction=Math.max(target.guard,Math.max(0,Number(order.damageReduction)||0));
       const bonus=actor.bonus+Math.round(Number(order.powerBonus)||0);
       const damage=evaded?0:Math.max(0,Math.round((actor.power+bonus-Math.max(0,actor.powerPenalty))*(1-Math.min(100,reduction)/100)));
+      actor.bonus=0;
       attacks.push({attacker:actor,target,player,damage,evaded});
     }
     /* All attacks are calculated before any HP is changed: mutual knockouts resolve together. */
     for(const hit of attacks){hit.target.hp-=hit.damage;if(hit.evaded)hit.target.evade=false;effects.push({type:"attack",player:hit.player,attacker:hit.attacker.name,target:hit.target.name,damage:hit.damage,evaded:hit.evaded})}
-    for(const p of players)for(const unit of state.players[p].units){unit.hp=Math.max(0,unit.hp);if(unit.hp===0)unit.alive=false;unit.guard=0;unit.bonus=0;unit.powerPenalty=0;unit.evade=false;unit.disabled=false}
+    for(const p of players)for(const unit of state.players[p].units){unit.hp=Math.max(0,unit.hp);if(unit.hp===0)unit.alive=false;unit.guard=0;unit.powerPenalty=0;unit.evade=false;unit.disabled=false}
     const alive1=state.players.p1.units.some(u=>u.alive),alive2=state.players.p2.units.some(u=>u.alive);
     state.status=alive1&&alive2?"active":alive1?"p1-won":alive2?"p2-won":"draw";
     state.log.push({round:state.round,effects});
