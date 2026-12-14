@@ -5,7 +5,7 @@
  const clone=v=>JSON.parse(JSON.stringify(v));
  function unitFromCard(card){
   if(!card||!card.id||!Number.isFinite(Number(card.power))||!Number.isFinite(Number(card.hp)))throw new Error("بطاقة غير صالحة");
-  return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,bonus:0,powerPenalty:0,powerPenaltyNextRound:0,evade:false,disabled:false,disabledNextRound:false,frozen:false,frozenNextRound:false,abilityReadyRound:1,abilityUsed:false};
+  return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,bonus:0,powerPenalty:0,powerPenaltyNextRound:0,damagedLastRound:false,wasHitThisRound:false,evade:false,disabled:false,disabledNextRound:false,frozen:false,frozenNextRound:false,abilityReadyRound:1,abilityUsed:false};
  }
  function createMatch(playerOne,playerTwo){
   if(!Array.isArray(playerOne)||!Array.isArray(playerTwo)||!playerOne.length||!playerTwo.length)throw new Error("يجب توفير بطاقات لكلا اللاعبين");
@@ -52,7 +52,10 @@
    if(state.round<actor.abilityReadyRound)throw new Error("القدرة ما زالت في فترة الانتظار.");
    if(spec.trigger==="lowHp"&&actor.hp>30)throw new Error("تُفعّل هذه القدرة عندما يصبح التحمل ٣٠ أو أقل.");
    if(spec.trigger==="hp50"&&actor.hp>50)throw new Error("تُفعّل هذه القدرة عندما يصبح التحمل ٥٠ أو أقل.");
+   if(spec.trigger==="damagedLastRound"&&!actor.damagedLastRound)throw new Error("تحتاج هذه القدرة إلى أن تكون البطاقة قد تعرضت لهجوم في الجولة السابقة.");
+   if(spec.trigger==="allyAttacked"&&!orders[enemy].some(o=>o.command==="attack"&&state.players[player].units.some(u=>u.id===o.targetId)))throw new Error("لم يتعرض أي حليف لهجوم في هذه الجولة.");
    item.abilitySpec=spec;
+   if(Number(spec.chance)>0&&Math.random()*100>=Number(spec.chance)){item.failedChance=true;item.abilityEffects=[];continue}
    item.abilityEffects=normalizeEffects(spec).map(part=>{
     const side=part.target||spec.target||"self";
     let targets=[];
@@ -100,9 +103,10 @@
    attacks.push({attacker:actor,target,player,damage,evaded});
   }
   /* Every hit is calculated before HP changes, so simultaneous knockouts are preserved. */
-  for(const hit of attacks){hit.target.hp-=hit.damage;if(hit.evaded)hit.target.evade=false;effects.push({type:"attack",player:hit.player,attacker:hit.attacker.name,target:hit.target.name,damage:hit.damage,evaded:hit.evaded})}
+  for(const hit of attacks){hit.target.hp-=hit.damage;if(hit.damage>0)hit.target.wasHitThisRound=true;if(hit.evaded)hit.target.evade=false;effects.push({type:"attack",player:hit.player,attacker:hit.attacker.name,target:hit.target.name,damage:hit.damage,evaded:hit.evaded})}
   for(const p of players)for(const unit of state.players[p].units){
    unit.hp=Math.max(0,unit.hp);if(unit.hp===0)unit.alive=false;
+   unit.damagedLastRound=unit.wasHitThisRound;unit.wasHitThisRound=false;
    unit.guard=0;unit.powerPenalty=0;unit.evade=false;unit.disabled=false;unit.frozen=false;
   }
   const alive1=state.players.p1.units.some(u=>u.alive),alive2=state.players.p2.units.some(u=>u.alive);
