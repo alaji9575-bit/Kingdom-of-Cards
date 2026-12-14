@@ -52,6 +52,7 @@
         if(effect.target==="enemy"&&(!target||!target.alive))throw new Error("اختر هدفاً صالحاً للقدرة.");
         item.abilityTarget=target;
         item.abilityEffect=effect;
+        if(effect.type==="disableAbility")target.disabled=true;
       }
     }
     for(const item of normalized){
@@ -69,14 +70,17 @@
       actor.abilityReadyRound=state.round+Math.max(0,Number(effect.cooldown)||0);
       effects.push({type:"ability",player,card:actor.name,target:target.name,effect:effect.type});
     }
+    const evadedThisRound=new Set();
     for(const item of normalized){
       const {player,enemy,actor,order}=item;
       if(order.command!=="attack")continue;
       const target=getUnit(state,enemy,order.targetId);
+      const evaded=target.evade&&!evadedThisRound.has(target.id);
+      if(evaded)evadedThisRound.add(target.id);
       const reduction=Math.max(target.guard,Math.max(0,Number(order.damageReduction)||0));
       const bonus=actor.bonus+Math.round(Number(order.powerBonus)||0);
-      const damage=target.evade?0:Math.max(0,Math.round((actor.power+bonus-Math.max(0,actor.powerPenalty))*(1-Math.min(100,reduction)/100)));
-      attacks.push({attacker:actor,target,player,damage,evaded:target.evade});
+      const damage=evaded?0:Math.max(0,Math.round((actor.power+bonus-Math.max(0,actor.powerPenalty))*(1-Math.min(100,reduction)/100)));
+      attacks.push({attacker:actor,target,player,damage,evaded});
     }
     /* All attacks are calculated before any HP is changed: mutual knockouts resolve together. */
     for(const hit of attacks){hit.target.hp-=hit.damage;if(hit.evaded)hit.target.evade=false;effects.push({type:"attack",player:hit.player,attacker:hit.attacker.name,target:hit.target.name,damage:hit.damage,evaded:hit.evaded})}
