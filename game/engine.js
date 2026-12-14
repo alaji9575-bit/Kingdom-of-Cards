@@ -5,7 +5,7 @@
  const clone=v=>JSON.parse(JSON.stringify(v));
  function unitFromCard(card){
   if(!card||!card.id||!Number.isFinite(Number(card.power))||!Number.isFinite(Number(card.hp)))throw new Error("بطاقة غير صالحة");
-  return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,guardCharges:null,guardNextRound:0,guardChargesNextRound:null,bonus:0,powerPenalty:0,powerPenaltyNextRound:0,outgoingReduction:0,damagedLastRound:false,wasHitThisRound:false,evade:false,disabled:false,disabledNextRound:false,frozen:false,frozenNextRound:false,abilityReadyRound:1,abilityUsed:false};
+  return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,guardCharges:null,guardNextRound:0,guardChargesNextRound:null,bonus:0,powerPenalty:0,powerPenaltyNextRound:0,outgoingReduction:0,damagedLastRound:false,wasHitThisRound:false,evade:false,disabled:false,disabledNextRound:false,frozen:false,frozenNextRound:false,abilityReadyRound:1,abilityUsed:false,ability:card.abilityEffect||null};
  }
  function createMatch(playerOne,playerTwo){
   if(!Array.isArray(playerOne)||!Array.isArray(playerTwo)||!playerOne.length||!playerTwo.length)throw new Error("يجب توفير بطاقات لكلا اللاعبين");
@@ -44,6 +44,20 @@
    }
   }
   const effects=[],attacks=[];
+  /* Automatic attack passives trigger from the card's explicit catalog definition. */
+  for(const item of normalized){
+   const {actor,enemy,order}=item,spec=actor.ability;
+   if(order.command!=="attack"||!spec||!spec.automatic||actor.disabled||state.round<actor.abilityReadyRound)continue;
+   const alliesAttacked=orders[enemy].some(o=>o.command==="attack"&&state.players[item.player].units.some(u=>u.id===o.targetId));
+   const trigger=spec.trigger;
+   const ready=trigger==="always"||(trigger==="lowHp"&&actor.hp<=30)||(trigger==="hp50"&&actor.hp<=50)||(trigger==="notDamagedLastRound"&&!actor.damagedLastRound)||(trigger==="allyAttacked"&&alliesAttacked)||(trigger==="willBeAttacked"&&orders[enemy].some(o=>o.command==="attack"&&o.targetId===actor.id));
+   if(!ready)continue;
+   const chance=Number(spec.chance)||100,success=Math.random()*100<chance;
+   if(success&&spec.type==="powerBonus")actor.bonus+=Math.max(0,Math.round(Number(spec.value)||0));
+   if(spec.once)actor.abilityUsed=true;
+   actor.abilityReadyRound=state.round+Math.max(0,Number(spec.cooldown)||0);
+   effects.push({type:"passive",card:actor.name,trigger,success});
+  }
   for(const item of normalized)if(item.order.command==="defend")item.actor.guard=Math.max(item.actor.guard,Math.max(0,Number(item.order.damageReduction)||0));
   /* Validate and stage all ability actions before resolving any of them. */
   for(const item of normalized){
