@@ -80,4 +80,18 @@ window.CARD_ABILITIES = {
  "ug-mr-gus":{type:"damageReduction",value:35,target:"ally",cooldown:2},
  "ug-tiny-miracle":{type:"heal",value:15,target:"ally",cooldown:2},
  "ug-tiger":{type:"damageReduction",value:25,target:"self",cooldown:3}
+
+ /* قدرات المجموعة المتبقية */
+ "at-jake":{type:"damageReduction",value:30,target:"self",timing:"nextRound",charges:2,cooldown:2},
+ "gu-nicole":{type:"powerBonus",value:10,target:"self",trigger:"allyAttacked",cooldown:1},
+ "gu-red-truck":{random:true,choices:{power:{effects:[{type:"powerBonus",value:25,target:"self"}]},heal:{effects:[{type:"heal",value:20,target:"ally"}]},guard:{effects:[{type:"damageReduction",value:35,target:"self"}]}},cooldown:3},
+ "com-deadpool":{type:"heal",value:10,target:"self",trigger:"damagedLastRound",cooldown:2},
+ "com-batman":{effects:[{type:"powerReduction",value:15,target:"enemy"},{type:"outgoingReduction",value:20,target:"enemy"}],cooldown:3},
+ "cl-sumo":{type:"extraAttack",value:20,target:"self",cooldown:3},
+ "cl-belson":{type:"powerBonus",value:10,target:"self",trigger:"notDamagedLastRound",cooldown:2},
+ "cl-percy":{effects:[{type:"powerReduction",value:20,target:"enemy",timing:"nextRound"},{type:"stripBonus",target:"enemy"}],cooldown:3},
+ "tt-robin":{type:"powerBonus",value:10,target:"ally",cooldown:2},
+ "wb-chloe":{type:"powerBonus",value:10,target:"ally",cooldown:2},
+ "ug-billy-bag":{random:true,choices:{power:{effects:[{type:"powerBonus",value:20,target:"self"}]},heal:{effects:[{type:"heal",value:20,target:"ally"}]},guard:{effects:[{type:"damageReduction",value:30,target:"self"}]}},cooldown:3},
+ "ug-truck":{random:true,choices:{power:{effects:[{type:"powerBonus",value:25,target:"self"}]},heal:{effects:[{type:"heal",value:25,target:"ally"}]},guard:{effects:[{type:"damageReduction",value:40,target:"self"}]}},cooldown:3}
 };
