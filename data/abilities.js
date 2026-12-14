@@ -37,7 +37,7 @@ window.CARD_ABILITIES = {
  "at-lemongrab":{type:"powerBonus",value:15,target:"self",once:true,trigger:"lowHp",automatic:true},
  "at-lich":{type:"powerReduction",value:10,target:"allEnemies",timing:"nextRound",cooldown:3},
  "sp-snail":{type:"evade",value:1,target:"self",once:true,chance:50,automaticOnHit:true},
- "sp-simple":{type:"powerBonus",value:20,target:"self",chance:30,cooldown:2,automatic:true},
+ "sp-simple":{type:"powerBonus",value:20,target:"self",chance:30,cooldown:2,automatic:true,trigger:"always"},
  "sp-mermaidman":{choices:{attack:{effects:[{type:"powerBonus",value:15,target:"self"}]},defend:{effects:[{type:"damageReduction",value:20,target:"self"}]}},cooldown:2},
  "sp-pearl":{type:"powerBonus",value:15,target:"self",trigger:"damagedLastRound",cooldown:2,automatic:true},
  "sp-flyingdutchman":{effects:[{type:"powerReduction",value:15,target:"enemy"},{type:"powerBonus",value:15,target:"self"}],cooldown:3},
