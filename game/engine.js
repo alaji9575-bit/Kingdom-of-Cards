@@ -87,7 +87,6 @@
      else if(part.type==="evade")target.evade=true;
      else if(part.type==="powerReduction"){if(part.timing==="nextRound")target.powerPenaltyNextRound=Math.max(target.powerPenaltyNextRound,value);else target.powerPenalty=Math.max(target.powerPenalty,value)}
      else if(part.type==="freeze")target.frozenNextRound=true;
-     else if(part.type==="stripBonus")target.bonus=0;
      else throw new Error("نوع قدرة غير مدعوم: "+part.type);
      effects.push({type:"ability",player,card:actor.name,target:target.name,effect:part.type});
     }
@@ -102,7 +101,8 @@
    const target=getUnit(state,enemy,order.targetId);
    const evaded=target.evade&&!evadedThisRound.has(target.id);
    if(evaded)evadedThisRound.add(target.id);
-   const reduction=Math.max(target.guard,Math.max(0,Number(order.damageReduction)||0));
+   const activeGuard=target.guardCharges===null||target.guardCharges>0?target.guard:0;
+   const reduction=Math.max(activeGuard,Math.max(0,Number(order.damageReduction)||0));
    const bonus=actor.bonus+Math.round(Number(order.powerBonus)||0);
    const outgoing=Math.min(100,Math.max(0,actor.outgoingReduction||0));
    const damage=evaded?0:Math.max(0,Math.round((actor.power+bonus-Math.max(0,actor.powerPenalty))*(1-Math.min(100,reduction)/100)*(1-outgoing/100)));
