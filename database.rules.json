@@ -1,15 +1,17 @@
 {
   "rules": {
-    "userData": {
+    "userProfiles": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.hasChildren(['displayName','email','createdAt','level','xp','wins','coins'])"
+      }
+    },
+    "userDecks": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
-        "profile": {
-          ".validate": "newData.hasChildren(['displayName','email','createdAt','level','xp','wins','coins'])"
-        },
-        "deck": {
-          ".validate": "newData.isArray() && newData.numChildren() <= 5"
-        }
+        ".validate": "newData.numChildren() <= 5"
       }
     }
   }
