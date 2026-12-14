@@ -66,6 +66,7 @@
    let spec=order.effect;
    if(spec&&spec.choices){const choiceKey=spec.random&&!order.abilityMode?Object.keys(spec.choices)[Math.floor(Math.random()*Object.keys(spec.choices).length)]:order.abilityMode;const choice=spec.choices[choiceKey];spec={...spec,...(choice||{})};item.abilityOutcome=choiceKey;if(!spec.effects)throw new Error("اختر نمط القدرة أولاً.");}
    if(!spec)throw new Error("هذه البطاقة لا تملك قدرة مفعّلة في نسخة التدريب بعد.");
+   if(spec.automatic||spec.automaticOnHit||spec.automaticAfterHit)throw new Error("قدرة هذه البطاقة تلقائية؛ لا تحتاج إلى اختيار أمر القدرة.");
    if(actor.abilityUsed&&spec.once)throw new Error("هذه القدرة استُخدمت بالفعل في المباراة.");
    if(state.round<actor.abilityReadyRound)throw new Error("القدرة ما زالت في فترة الانتظار.");
    if(spec.trigger==="lowHp"&&actor.hp>30)throw new Error("تُفعّل هذه القدرة عندما يصبح التحمل ٣٠ أو أقل.");
