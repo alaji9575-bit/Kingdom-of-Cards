@@ -5,7 +5,7 @@
  const clone=v=>JSON.parse(JSON.stringify(v));
  function unitFromCard(card){
   if(!card||!card.id||!Number.isFinite(Number(card.power))||!Number.isFinite(Number(card.hp)))throw new Error("بطاقة غير صالحة");
-  return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,bonus:0,powerPenalty:0,powerPenaltyNextRound:0,damagedLastRound:false,wasHitThisRound:false,evade:false,disabled:false,disabledNextRound:false,frozen:false,frozenNextRound:false,abilityReadyRound:1,abilityUsed:false};
+  return {id:String(card.id),name:String(card.name||card.id),power:Number(card.power),maxHp:Number(card.hp),hp:Number(card.hp),alive:true,guard:0,guardCharges:null,guardNextRound:0,guardChargesNextRound:null,bonus:0,powerPenalty:0,powerPenaltyNextRound:0,outgoingReduction:0,damagedLastRound:false,wasHitThisRound:false,evade:false,disabled:false,disabledNextRound:false,frozen:false,frozenNextRound:false,abilityReadyRound:1,abilityUsed:false};
  }
  function createMatch(playerOne,playerTwo){
   if(!Array.isArray(playerOne)||!Array.isArray(playerTwo)||!playerOne.length||!playerTwo.length)throw new Error("يجب توفير بطاقات لكلا اللاعبين");
@@ -25,6 +25,7 @@
    unit.disabled=!!unit.disabledNextRound;unit.disabledNextRound=false;
    unit.frozen=!!unit.frozenNextRound;unit.frozenNextRound=false;
    unit.powerPenalty=Math.max(unit.powerPenalty,unit.powerPenaltyNextRound||0);unit.powerPenaltyNextRound=0;
+   if(unit.guardNextRound>0){unit.guard=unit.guardNextRound;unit.guardCharges=unit.guardChargesNextRound;unit.guardNextRound=0;unit.guardChargesNextRound=null}
   }
   for(const p of players)if(!Array.isArray(orders[p]))throw new Error("قرارات اللاعبين غير مكتملة");
   const normalized=[];
@@ -47,13 +48,14 @@
    const {enemy,actor,order}=item;
    if(order.command!=="ability"||actor.disabled)continue;
    let spec=order.effect;
-   if(spec&&spec.choices){spec={...spec,...(spec.choices[order.abilityMode]||{})};if(!spec.effects)throw new Error("اختر نمط القدرة أولاً.");}
+   if(spec&&spec.choices){const choiceKey=spec.random?Object.keys(spec.choices)[Math.floor(Math.random()*Object.keys(spec.choices).length)]:order.abilityMode;const choice=spec.choices[choiceKey];spec={...spec,...(choice||{})};item.abilityOutcome=choiceKey;if(!spec.effects)throw new Error("اختر نمط القدرة أولاً.");}
    if(!spec)throw new Error("هذه البطاقة لا تملك قدرة مفعّلة في نسخة التدريب بعد.");
    if(actor.abilityUsed&&spec.once)throw new Error("هذه القدرة استُخدمت بالفعل في المباراة.");
    if(state.round<actor.abilityReadyRound)throw new Error("القدرة ما زالت في فترة الانتظار.");
    if(spec.trigger==="lowHp"&&actor.hp>30)throw new Error("تُفعّل هذه القدرة عندما يصبح التحمل ٣٠ أو أقل.");
    if(spec.trigger==="hp50"&&actor.hp>50)throw new Error("تُفعّل هذه القدرة عندما يصبح التحمل ٥٠ أو أقل.");
    if(spec.trigger==="damagedLastRound"&&!actor.damagedLastRound)throw new Error("تحتاج هذه القدرة إلى أن تكون البطاقة قد تعرضت لهجوم في الجولة السابقة.");
+   if(spec.trigger==="notDamagedLastRound"&&actor.damagedLastRound)throw new Error("لا يمكن تفعيل هذه القدرة بعد تعرض البطاقة لهجوم في الجولة السابقة.");
    if(spec.trigger==="allyAttacked"&&!orders[enemy].some(o=>o.command==="attack"&&state.players[player].units.some(u=>u.id===o.targetId)))throw new Error("لم يتعرض أي حليف لهجوم في هذه الجولة.");
    item.abilitySpec=spec;
    if(Number(spec.chance)>0&&Math.random()*100>=Number(spec.chance)){item.failedChance=true;item.abilityEffects=[];continue}
@@ -77,12 +79,15 @@
     const value=Math.max(0,Math.round(Number(part.value)||0));
     for(const target of targets){
      if(part.type==="powerBonus")target.bonus+=value;
-     else if(part.type==="damageReduction")target.guard=Math.max(target.guard,value);
+     else if(part.type==="damageReduction"){if(part.timing==="nextRound"){target.guardNextRound=Math.max(target.guardNextRound,value);target.guardChargesNextRound=part.charges||null}else{target.guard=Math.max(target.guard,value);if(part.charges)target.guardCharges=part.charges}}
+     else if(part.type==="outgoingReduction")target.outgoingReduction=Math.max(target.outgoingReduction||0,value);
+     else if(part.type==="stripBonus")target.bonus=0;
      else if(part.type==="heal"&&target.alive)target.hp=Math.min(target.maxHp,target.hp+value);
      else if(part.type==="disableAbility"){if(part.timing==="nextRound")target.disabledNextRound=true;else target.disabled=true}
      else if(part.type==="evade")target.evade=true;
      else if(part.type==="powerReduction"){if(part.timing==="nextRound")target.powerPenaltyNextRound=Math.max(target.powerPenaltyNextRound,value);else target.powerPenalty=Math.max(target.powerPenalty,value)}
      else if(part.type==="freeze")target.frozenNextRound=true;
+     else if(part.type==="stripBonus")target.bonus=0;
      else throw new Error("نوع قدرة غير مدعوم: "+part.type);
      effects.push({type:"ability",player,card:actor.name,target:target.name,effect:part.type});
     }
@@ -99,8 +104,10 @@
    if(evaded)evadedThisRound.add(target.id);
    const reduction=Math.max(target.guard,Math.max(0,Number(order.damageReduction)||0));
    const bonus=actor.bonus+Math.round(Number(order.powerBonus)||0);
-   const damage=evaded?0:Math.max(0,Math.round((actor.power+bonus-Math.max(0,actor.powerPenalty))*(1-Math.min(100,reduction)/100)));
-   actor.bonus=0;
+   const outgoing=Math.min(100,Math.max(0,actor.outgoingReduction||0));
+   const damage=evaded?0:Math.max(0,Math.round((actor.power+bonus-Math.max(0,actor.powerPenalty))*(1-Math.min(100,reduction)/100)*(1-outgoing/100)));
+   actor.bonus=0;if(actor.outgoingReduction)actor.outgoingReduction=0;
+   if(target.guardCharges!==null&&target.guardCharges>0)target.guardCharges-=1;
    attacks.push({attacker:actor,target,player,damage,evaded});
   }
   /* Every hit is calculated before HP changes, so simultaneous knockouts are preserved. */
@@ -108,7 +115,7 @@
   for(const p of players)for(const unit of state.players[p].units){
    unit.hp=Math.max(0,unit.hp);if(unit.hp===0)unit.alive=false;
    unit.damagedLastRound=unit.wasHitThisRound;unit.wasHitThisRound=false;
-   unit.guard=0;unit.powerPenalty=0;unit.evade=false;unit.disabled=false;unit.frozen=false;
+   if(unit.guardCharges===null||unit.guardCharges<=0){unit.guard=0;unit.guardCharges=null}unit.powerPenalty=0;unit.outgoingReduction=0;unit.evade=false;unit.disabled=false;unit.frozen=false;
   }
   const alive1=state.players.p1.units.some(u=>u.alive),alive2=state.players.p2.units.some(u=>u.alive);
   state.status=alive1&&alive2?"active":alive1?"p1-won":alive2?"p2-won":"draw";
