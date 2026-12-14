@@ -203,7 +203,7 @@
 <script src="data/abilities.js"></script>
 <script src="game/engine.js"></script>
 <script>
-const cards=(window.CARD_CATALOG||[]).map(([id,name,world,rarity,power,hp,ability])=>({id,name,world,rarity,power,hp,ability,image:(window.CARD_IMAGES||{})[id]||null,symbol:"✧"}));
+const cards=(window.CARD_CATALOG||[]).map(([id,name,world,rarity,power,hp,ability])=>({id,name,world,rarity,power,hp,ability,abilityEffect:(window.CARD_ABILITIES||{})[id]||null,image:(window.CARD_IMAGES||{})[id]||null,symbol:"✧"}));
 /*
 {name:"فين",world:"وقت المغامرة",rarity:"عادية",power:35,hp:65,ability:"تزداد قوته بمقدار ١٠ عندما يصبح تحمله ٣٠ أو أقل، مرة واحدة تلقائياً.",symbol:"⚔"},
 {name:"جيك",world:"وقت المغامرة",rarity:"أسطورية",power:45,hp:85,ability:"يقلل ضرر الهجومين القادمين بنسبة ٣٠٪.",symbol:"✦"},
