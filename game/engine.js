@@ -44,19 +44,22 @@
    }
   }
   const effects=[],attacks=[];
-  /* Automatic attack passives trigger from the card's explicit catalog definition. */
-  for(const item of normalized){
-   const {actor,enemy,order}=item,spec=actor.ability;
-   if(order.command!=="attack"||!spec||!spec.automatic||actor.disabled||state.round<actor.abilityReadyRound)continue;
-   const alliesAttacked=orders[enemy].some(o=>o.command==="attack"&&state.players[item.player].units.some(u=>u.id===o.targetId));
-   const trigger=spec.trigger;
-   const ready=trigger==="always"||(trigger==="lowHp"&&actor.hp<=30)||(trigger==="hp50"&&actor.hp<=50)||(trigger==="notDamagedLastRound"&&!actor.damagedLastRound)||(trigger==="allyAttacked"&&alliesAttacked)||(trigger==="willBeAttacked"&&orders[enemy].some(o=>o.command==="attack"&&o.targetId===actor.id));
-   if(!ready)continue;
-   const chance=Number(spec.chance)||100,success=Math.random()*100<chance;
-   if(success&&spec.type==="powerBonus")actor.bonus+=Math.max(0,Math.round(Number(spec.value)||0));
-   if(spec.once)actor.abilityUsed=true;
-   actor.abilityReadyRound=state.round+Math.max(0,Number(spec.cooldown)||0);
-   effects.push({type:"passive",card:actor.name,trigger,success});
+  /* Automatic passives belong to the units, not only to units selected for an order. */
+  for(const player of players){
+   const enemy=player==="p1"?"p2":"p1";
+   const alliesAttacked=orders[enemy].some(o=>o.command==="attack"&&state.players[player].units.some(u=>u.id===o.targetId));
+   for(const actor of state.players[player].units){
+    const spec=actor.ability;
+    if(!actor.alive||!spec||!spec.automatic||actor.disabled||(spec.once&&actor.abilityUsed)||state.round<actor.abilityReadyRound)continue;
+    const trigger=spec.trigger;
+    const ready=trigger==="always"||(trigger==="lowHp"&&actor.hp<=30)||(trigger==="hp50"&&actor.hp<=50)||(trigger==="notDamagedLastRound"&&!actor.damagedLastRound)||(trigger==="allyAttacked"&&alliesAttacked)||(trigger==="willBeAttacked"&&orders[enemy].some(o=>o.command==="attack"&&o.targetId===actor.id));
+    if(!ready)continue;
+    const chance=Number(spec.chance)||100,success=Math.random()*100<chance;
+    if(success&&spec.type==="powerBonus")actor.bonus+=Math.max(0,Math.round(Number(spec.value)||0));
+    if(spec.once)actor.abilityUsed=true;
+    actor.abilityReadyRound=state.round+Math.max(0,Number(spec.cooldown)||0);
+    effects.push({type:"passive",card:actor.name,trigger,success});
+   }
   }
   for(const item of normalized)if(item.order.command==="defend")item.actor.guard=Math.max(item.actor.guard,Math.max(0,Number(item.order.damageReduction)||0));
   /* Validate and stage all ability actions before resolving any of them. */
