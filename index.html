@@ -277,6 +277,7 @@ function refreshLocalBattle(){
  sel.innerHTML=living.map(u=>'<option value="'+u.id+'">'+u.name+'</option>').join('');
  if(living.some(u=>u.id===prev))sel.value=prev;
  document.getElementById('labTarget').innerHTML=localBattle.players.p2.units.filter(u=>u.alive).map(u=>'<option value="'+u.id+'">'+u.name+'</option>').join('');
+ document.getElementById('labAllyTarget').innerHTML=localBattle.players.p1.units.filter(u=>u.alive).map(u=>'<option value="'+u.id+'">'+u.name+'</option>').join('');
  document.getElementById('labQueue').textContent=localOrders.length?localOrders.map(o=>localBattle.players.p1.units.find(u=>u.id===o.cardId)?.name+' — '+(o.command==='attack'?'هجوم على '+(localBattle.players.p2.units.find(u=>u.id===o.targetId)?.name||''):o.command==='ability'?'قدرة خاصة':'دفاع/احتفاظ')).join(' | '):'لا توجد قرارات للجولة الحالية.';
 }
 function queueLocalOrder(){
