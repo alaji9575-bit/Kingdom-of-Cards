@@ -37,7 +37,7 @@
   const result=await auth.signInWithEmailAndPassword(String(email||"").trim().toLowerCase(),password);
   currentUser=result.user;await loadProfile();notify();return currentUser;
  }
- async function logout(){ensure();await auth.signOut();currentUser=null;profile=null;notify()}
+ async function logout(){ensure();if(currentRoom)await leaveRoom();await auth.signOut();currentUser=null;profile=null;notify()}
  async function loadProfile(){
   if(!currentUser||!db)return null;
   const snap=await db.ref("userProfiles/"+currentUser.uid).once("value");
@@ -70,7 +70,7 @@
  }
  function makeRoomCode(){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let out="";for(let i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out}
  async function createRoom(displayName){
-  const {db}=ensure();if(!currentUser)throw new Error("سجّل الدخول أولاً.");
+  const {db}=ensure();if(!currentUser)throw new Error("سجّل الدخول أولاً.");if(currentRoom)await leaveRoom();
   const name=String(displayName||currentUser.displayName||"لاعب").trim().slice(0,20);
   for(let attempt=0;attempt<5;attempt++){
    const code=makeRoomCode(),rootRef=db.ref("rooms/"+code),metaRef=rootRef.child("meta");
@@ -78,7 +78,7 @@
    const now=Date.now();
    await metaRef.set({hostUid:currentUser.uid,hostName:name,status:"waiting",createdAt:now});
    try{await rootRef.child("members/"+currentUser.uid).set({displayName:name,joinedAt:now});await watchRoom(code);return currentRoom}
-   catch(error){await metaRef.remove();throw error}
+   catch(error){await metaRef.update({status:"closed"});throw error}
   }
   throw new Error("تعذر إنشاء رمز غرفة فريد. حاول مجدداً.");
  }
@@ -90,6 +90,7 @@
   const meta=metaSnap.val(),members=membersSnap.val()||{};
   if(!meta||meta.status!=="waiting")throw new Error("الغرفة غير موجودة أو لم تعد تستقبل لاعبين.");
   if(members[currentUser.uid]){await watchRoom(code);return currentRoom}
+  if(currentRoom)await leaveRoom();
   if(Object.keys(members).length>=2)throw new Error("الغرفة مكتملة بالفعل.");
   const name=String(displayName||currentUser.displayName||"لاعب").trim().slice(0,20);
   await rootRef.child("members/"+currentUser.uid).set({displayName:name,joinedAt:Date.now()});
