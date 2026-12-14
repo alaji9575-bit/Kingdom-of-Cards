@@ -18,7 +18,7 @@
  function getUnit(match,player,id){return match.players[player]?.units.find(u=>u.id===id)||null}
  function normalizeEffects(effect){
   if(Array.isArray(effect.effects))return effect.effects;
-  return [{type:effect.type,value:effect.value,target:effect.target,timing:effect.timing}];
+  return [{...effect}];
  }
  function resolveRound(previous,orders){
   if(!previous||previous.status!=="active")throw new Error("المباراة ليست نشطة");
