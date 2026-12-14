@@ -13,6 +13,22 @@
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.numChildren() <= 5"
       }
+    },
+    "rooms": {
+      "$code": {
+        "meta": {
+          ".read": "auth != null && (data.child('status').val() === 'waiting' || root.child('rooms').child($code).child('members').child(auth.uid).exists())",
+          ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() === auth.uid && newData.child('status').val() === 'waiting') || (data.exists() && data.child('hostUid').val() === auth.uid && newData.child('hostUid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['hostUid','hostName','status','createdAt'])"
+        },
+        "members": {
+          ".read": "auth != null && (data.child(auth.uid).exists() || root.child('rooms').child($code).child('meta').child('status').val() === 'waiting')",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && ((!data.exists() && root.child('rooms').child($code).child('meta').child('status').val() === 'waiting' && root.child('rooms').child($code).child('members').numChildren() < 2) || (data.exists() && root.child('rooms').child($code).child('members').child(auth.uid).exists()))",
+            ".validate": "newData.hasChildren(['displayName','joinedAt'])"
+          }
+        }
+      }
     }
   }
 }
