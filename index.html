@@ -174,7 +174,16 @@
   </div><p id="arenaSelection" style="margin-top:12px;color:var(--gold2)">البطاقة: لم تحدد · الأمر: الهجوم · الهدف: لم تحدد</p>
   <div class="arena-note">عند اختيار الهجوم، تختار هدفاً من بطاقات الخصم. لا يمكن تغيير القرارات بعد تأكيد الطرفين في النظام النهائي.</div></div>
  </div>
-</section><section class="view" id="store">
+<div class="panel battle-lab" style="margin-top:18px">
+ <div class="section-head"><h3>تجربة قتال فعلية</h3><span class="muted">محرك محلي تجريبي</span></div>
+ <p class="muted">ساحة تدريب على الجهاز نفسه، وليست مباراة شبكية. اختر قراراً لبطاقة أو بطاقتين ثم نفّذ الجولة بالتزامن مع قرارات الخصم الآلية.</p>
+ <div class="filters"><button class="btn" onclick="startLocalBattle()">بدء مواجهة تدريبية</button><button class="btn secondary" onclick="resetLocalBattle()">إعادة الضبط</button></div>
+ <div id="localBattleState" class="arena-note">ابدأ مواجهة تدريبية لتجهيز ست بطاقات لكل طرف.</div>
+ <div class="filters" style="margin-top:12px"><select id="labAlly" aria-label="بطاقتك"></select><select id="labCommand" aria-label="الأمر"><option value="attack">هجوم</option><option value="defend">دفاع</option><option value="hold">احتفاظ</option></select><select id="labTarget" aria-label="هدف الهجوم"></select><button class="btn" onclick="queueLocalOrder()">إضافة القرار</button></div>
+ <div id="labQueue" class="arena-note">لا توجد قرارات للجولة الحالية.</div>
+ <button class="btn" style="margin-top:12px" onclick="resolveLocalRound()">تأكيد قراراتي وتنفيذ الجولة</button>
+ <div id="labBattleLog" class="arena-note" style="margin-top:12px">سجل المعركة سيظهر هنا.</div>
+</div></section><section class="view" id="store">
  <div class="section-head"><h3>المتجر</h3><span class="muted">واجهة أولية — لا توجد عمليات شراء</span></div>
  <div class="panel"><h3>الحزم</h3><p>الحزم والعملات ستُفعّل بعد بناء نظام الحسابات والاقتصاد. هذه الشاشة للمعاينة فقط.</p></div>
  <div class="panel"><h3>العناصر التجميلية</h3><p>إطارات وخلفيات ومؤثرات بصرية لا تمنح أي أفضلية قتالية.</p></div>
@@ -191,6 +200,7 @@
 </div>
 <script src="data/cards.js"></script>
 <script src="data/card-images.js"></script>
+<script src="game/engine.js"></script>
 <script>
 const cards=(window.CARD_CATALOG||[]).map(([id,name,world,rarity,power,hp,ability])=>({id,name,world,rarity,power,hp,ability,image:(window.CARD_IMAGES||{})[id]||null,symbol:"✧"}));
 /*
@@ -246,6 +256,51 @@ function setCommand(command){arenaCommand=command;document.querySelectorAll('.co
 document.getElementById('featured').innerHTML=[0,1,4,8].map(i=>cardHTML(cards[i],i)).join('');
 renderCards();
 renderDeck();
+
+let localBattle=null,localOrders=[];
+function randomCards(exclude=[]){const pool=cards.filter(c=>!exclude.includes(c.id));const result=[];while(result.length<Math.min(6,pool.length)){const i=Math.floor(Math.random()*pool.length);result.push(pool.splice(i,1)[0])}return result}
+function startLocalBattle(){
+ const mine=chosenDeck.length>=2?chosenDeck.map(id=>cards.find(c=>c.id===id)).filter(Boolean):randomCards();
+ while(mine.length<6){const next=randomCards(mine.map(c=>c.id))[0];if(!next)break;mine.push(next)}
+ const enemy=randomCards(mine.map(c=>c.id));
+ localBattle=KingdomBattleEngine.createMatch(mine,enemy);localOrders=[];
+ document.getElementById('labAlly').innerHTML=localBattle.players.p1.units.map(u=>'<option value="'+u.id+'">'+u.name+'</option>').join('');
+ refreshLocalBattle();
+}
+function resetLocalBattle(){localBattle=null;localOrders=[];document.getElementById('localBattleState').textContent='ابدأ مواجهة تدريبية لتجهيز ست بطاقات لكل طرف.';document.getElementById('labQueue').textContent='لا توجد قرارات للجولة الحالية.';document.getElementById('labBattleLog').textContent='سجل المعركة سيظهر هنا.'}
+function refreshLocalBattle(){
+ if(!localBattle)return;
+ const draw=p=>localBattle.players[p].units.map(u=>u.name+' ('+u.hp+'/'+u.maxHp+')'+(u.alive?'':' — خرج')).join(' | ');
+ document.getElementById('localBattleState').textContent='الجولة '+(localBattle.round-1)+' · الحالة: '+localBattle.status+' — أنت: '+draw('p1')+' — الخصم: '+draw('p2');
+ const living=localBattle.players.p1.units.filter(u=>u.alive),sel=document.getElementById('labAlly'),prev=sel.value;
+ sel.innerHTML=living.map(u=>'<option value="'+u.id+'">'+u.name+'</option>').join('');
+ if(living.some(u=>u.id===prev))sel.value=prev;
+ document.getElementById('labTarget').innerHTML=localBattle.players.p2.units.filter(u=>u.alive).map(u=>'<option value="'+u.id+'">'+u.name+'</option>').join('');
+ document.getElementById('labQueue').textContent=localOrders.length?localOrders.map(o=>localBattle.players.p1.units.find(u=>u.id===o.cardId)?.name+' — '+(o.command==='attack'?'هجوم على '+(localBattle.players.p2.units.find(u=>u.id===o.targetId)?.name||''):o.command==='defend'?'دفاع':'احتفاظ')).join(' | '):'لا توجد قرارات للجولة الحالية.';
+}
+function queueLocalOrder(){
+ if(!localBattle||localBattle.status!=='active'){alert('ابدأ مواجهة تدريبية أولاً.');return}
+ if(localOrders.length>=2){alert('يمكنك اختيار بطاقتين كحد أقصى في الجولة.');return}
+ const cardId=document.getElementById('labAlly').value,command=document.getElementById('labCommand').value,targetId=document.getElementById('labTarget').value;
+ if(!cardId||localOrders.some(o=>o.cardId===cardId)){alert('اختر بطاقة مختلفة لم تُستخدم في هذه الجولة.');return}
+ if(command==='attack'&&!targetId){alert('لا يوجد هدف متاح للهجوم.');return}
+ localOrders.push({cardId,command,...(command==='attack'?{targetId}:{})});refreshLocalBattle();
+}
+function resolveLocalRound(){
+ if(!localBattle||localBattle.status!=='active'){alert('لا توجد مواجهة نشطة.');return}
+ if(!localOrders.length){alert('أضف قراراً واحداً على الأقل.');return}
+ const enemyLiving=localBattle.players.p2.units.filter(u=>u.alive),mineLiving=localBattle.players.p1.units.filter(u=>u.alive),cpu=[];
+ const chosen=[...enemyLiving].sort(()=>Math.random()-.5).slice(0,Math.min(enemyLiving.length,Math.random()<.55?1:2));
+ for(const u of chosen){const target=mineLiving[Math.floor(Math.random()*mineLiving.length)];cpu.push({cardId:u.id,command:'attack',targetId:target.id})}
+ try{
+  localBattle=KingdomBattleEngine.resolveRound(localBattle,{p1:localOrders,p2:cpu});
+  const last=localBattle.log[localBattle.log.length-1];
+  document.getElementById('labBattleLog').textContent=last.effects.map(e=>e.type==='attack'?e.attacker+' هاجم '+e.target+' وألحق '+e.damage+' ضرراً.':e.card+' استخدم قدرة على '+(e.target||'نفسه')).join(' | ')||'لم تقع هجمات في هذه الجولة.';
+  localOrders=[];refreshLocalBattle();
+  if(localBattle.status!=='active')document.getElementById('labBattleLog').textContent+=' — '+(localBattle.status==='p1-won'?'انتصرت!':localBattle.status==='p2-won'?'خسرت المواجهة.':'انتهت بالتعادل.');
+ }catch(e){alert(e.message)}
+}
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 </script>
 </body>
