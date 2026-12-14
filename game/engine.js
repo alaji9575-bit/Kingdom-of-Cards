@@ -97,6 +97,7 @@
    if(!spec||!spec.automaticOnHit||target.disabled||target.abilityUsed||state.round<target.abilityReadyRound)continue;
    const chance=Number(spec.chance)||100,success=Math.random()*100<chance;
    if(success&&spec.type==="damageReduction")target.guard=Math.max(target.guard,Math.max(0,Number(spec.value)||0));
+   if(success&&spec.type==="powerBonus")target.bonus+=Math.max(0,Math.round(Number(spec.value)||0));
    if(success&&spec.type==="evade")target.evade=true;
    if(spec.once)target.abilityUsed=true;
    target.abilityReadyRound=state.round+Math.max(0,Number(spec.cooldown)||0);
